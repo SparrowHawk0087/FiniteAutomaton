@@ -1,5 +1,4 @@
-#ifndef FINITE_AUTOMATON_H
-#define FINITE_AUTOMATON_H
+#pragma once
 
 #include <iosfwd>
 #include <map>
@@ -42,4 +41,3 @@ private:
     bool hasInitialState_ = false;
 };
 
-#endif
