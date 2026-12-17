@@ -199,6 +199,28 @@ int main() {
     expect(empty.getFinalStates().empty(), "getFinalStates returns an empty set for an empty automaton");
     expect(empty.getInitialState().empty(), "getInitialState returns an empty string when no initial state is set");
 
+    FiniteAutomaton stateCheck = createEvenOnesAutomaton();
+    expect(stateCheck.isCurrentStateFinal(), "initial state is final");
+    expect(stateCheck.processSymbol('1'), "transition to non-final state succeeds");
+    expect(!stateCheck.isCurrentStateFinal(), "current odd state is not final");
+    expect(stateCheck.getCurrentState() == "odd", "checking finality does not change current state");
+    expect(stateCheck.processSymbol('1'), "transition back to final state succeeds");
+    expect(stateCheck.isCurrentStateFinal(), "current even state is final");
+    expect(stateCheck.processInput("1"), "input ending in non-final state is processed");
+    expect(!stateCheck.isCurrentStateFinal(), "processInput leaves current state non-final");
+    expect(stateCheck.reset(), "state check automaton can be reset");
+    expect(stateCheck.isCurrentStateFinal(), "reset restores a final initial state");
+
+    FiniteAutomaton noInitialForFinality;
+    noInitialForFinality.addState("q0");
+    noInitialForFinality.addFinalState("q0");
+    expect(!noInitialForFinality.isCurrentStateFinal(), "automaton without initial state has no current final state");
+
+    FiniteAutomaton noFinalForFinality;
+    noFinalForFinality.addState("q0");
+    noFinalForFinality.setInitialState("q0");
+    expect(!noFinalForFinality.isCurrentStateFinal(), "current state is not final when no final states exist");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 

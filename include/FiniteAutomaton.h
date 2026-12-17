@@ -17,6 +17,7 @@ public:
     bool addFinalState(const std::string& state);
     bool addTransition(const std::string& from, char symbol, const std::string& to);
     bool isComplete() const;
+    bool isCurrentStateFinal() const;
 
     bool reset();
     bool processSymbol(char symbol);

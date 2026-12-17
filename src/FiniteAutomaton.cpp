@@ -188,6 +188,10 @@ void FiniteAutomaton::print(std::ostream& out) const {
     }
 }
 
+bool FiniteAutomaton::isCurrentStateFinal() const {
+    return hasInitialState_ && finalStates_.count(currentState_) != 0;
+}
+
 bool FiniteAutomaton::accepts(const std::string& input) const {
     if (!hasInitialState_) {
         return false;
