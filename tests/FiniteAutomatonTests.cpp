@@ -3,6 +3,8 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <type_traits>
+#include <utility>
 
 namespace {
 int testsPassed = 0;
@@ -36,6 +38,13 @@ FiniteAutomaton createEvenOnesAutomaton() {
 }
 
 int main() {
+    static_assert(
+        std::is_const_v<std::remove_reference_t<decltype(
+            std::declval<const FiniteAutomaton&>().getTransitions()
+        )>>,
+        "getTransitions must return a const reference"
+    );
+
     FiniteAutomaton automaton = createEvenOnesAutomaton();
 
     expect(automaton.accepts(""), "empty string is accepted when the initial state is final");
@@ -116,6 +125,13 @@ int main() {
     empty.print(emptyPrinted);
     expect(emptyPrinted.str().find("<not set>") != std::string::npos, "print handles an automaton without an initial state");
     expect(emptyPrinted.str().find("<none>") != std::string::npos, "print handles an automaton without transitions");
+
+    const auto& transitions = automaton.getTransitions();
+    expect(transitions.size() == 4, "getTransitions returns all transitions");
+    const auto transition = transitions.find(std::make_pair(std::string("even"), '1'));
+    expect(transition != transitions.end(), "getTransitions allows lookup by state and symbol");
+    expect(transition != transitions.end() && transition->second == "odd", "getTransitions returns the correct destination state");
+    expect(empty.getTransitions().empty(), "getTransitions returns an empty table for an empty automaton");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';

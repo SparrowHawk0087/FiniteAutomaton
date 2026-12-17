@@ -96,6 +96,10 @@ std::string FiniteAutomaton::getCurrentState() const {
     return currentState_;
 }
 
+const FiniteAutomaton::TransitionTable& FiniteAutomaton::getTransitions() const {
+    return transitions_;
+}
+
 void FiniteAutomaton::print(std::ostream& out) const {
     out << "States: {";
     for (auto it = states_.begin(); it != states_.end(); ++it) {

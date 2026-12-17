@@ -9,6 +9,8 @@
 
 class FiniteAutomaton {
 public:
+    using TransitionTable = std::map<std::pair<std::string, char>, std::string>;
+
     bool addState(const std::string& state);
     bool addSymbol(char symbol);
     bool setInitialState(const std::string& state);
@@ -19,6 +21,7 @@ public:
     bool processSymbol(char symbol);
     bool processInput(const std::string& input);
     std::string getCurrentState() const;
+    const TransitionTable& getTransitions() const;
     void print(std::ostream& out) const;
 
     bool accepts(const std::string& input) const;
@@ -26,7 +29,7 @@ public:
 private:
     std::set<std::string> states_;
     std::set<char> alphabet_;
-    std::map<std::pair<std::string, char>, std::string> transitions_;
+    TransitionTable transitions_;
     std::set<std::string> finalStates_;
     std::string initialState_;
     std::string currentState_;
