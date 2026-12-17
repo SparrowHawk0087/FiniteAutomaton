@@ -221,6 +221,43 @@ int main() {
     noFinalForFinality.setInitialState("q0");
     expect(!noFinalForFinality.isCurrentStateFinal(), "current state is not final when no final states exist");
 
+    FiniteAutomaton partialRunner;
+    expect(partialRunner.addState("q0"), "partial runner adds its initial state");
+    expect(partialRunner.addState("q1"), "partial runner adds its second state");
+    expect(partialRunner.addSymbol('0'), "partial runner adds zero to its alphabet");
+    expect(partialRunner.addSymbol('1'), "partial runner adds one to its alphabet");
+    expect(partialRunner.setInitialState("q0"), "partial runner sets its initial state");
+    expect(partialRunner.addFinalState("q1"), "partial runner sets its final state");
+    expect(partialRunner.addTransition("q0", '0', "q1"), "partial runner adds its only transition");
+    expect(partialRunner.processSymbol('0'), "partial runner follows an existing transition");
+    expect(partialRunner.getCurrentState() == "q1", "partial runner reaches the second state");
+    expect(!partialRunner.processSymbol('1'), "missing transition for an alphabet symbol is rejected");
+    expect(partialRunner.getCurrentState() == "q1", "missing transition does not change the current state");
+    expect(!partialRunner.accepts("01"), "accepts rejects an input with a missing transition");
+    expect(!partialRunner.processInput("01"), "processInput fails when a required transition is missing");
+    expect(partialRunner.getCurrentState() == "q1", "failed processInput leaves the last reached state");
+    expect(partialRunner.processInput(""), "empty input can be processed");
+    expect(partialRunner.getCurrentState() == "q0", "processing empty input resets to the initial state");
+    expect(!partialRunner.isCurrentStateFinal(), "empty input leaves the initial non-final state active");
+    expect(partialRunner.setInitialState("q1"), "initial state can be changed to another existing state");
+    expect(partialRunner.getCurrentState() == "q1", "changing the initial state also changes the current state");
+    expect(partialRunner.isCurrentStateFinal(), "changed initial state can be final");
+    expect(partialRunner.reset(), "reset succeeds after changing the initial state");
+    expect(partialRunner.getCurrentState() == "q1", "reset uses the updated initial state");
+
+    FiniteAutomaton changingCompleteness;
+    expect(changingCompleteness.addState("s"), "completeness test adds its first state");
+    expect(changingCompleteness.addSymbol('0'), "completeness test adds its first symbol");
+    expect(changingCompleteness.setInitialState("s"), "completeness test sets its initial state");
+    expect(changingCompleteness.addTransition("s", '0', "s"), "completeness test adds its first transition");
+    expect(changingCompleteness.isComplete(), "single-state automaton with one transition is complete");
+    expect(changingCompleteness.addSymbol('1'), "adding a new alphabet symbol succeeds");
+    expect(!changingCompleteness.isComplete(), "adding an alphabet symbol can make an automaton incomplete");
+    expect(changingCompleteness.addTransition("s", '1', "s"), "transition for the new symbol can be added");
+    expect(changingCompleteness.isComplete(), "adding the missing transition restores completeness");
+    expect(changingCompleteness.addState("t"), "adding a new state succeeds");
+    expect(!changingCompleteness.isComplete(), "adding a state without its transitions makes the automaton incomplete");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 
