@@ -1,5 +1,7 @@
 #include "FiniteAutomaton.h"
 
+#include <ostream>
+
 bool FiniteAutomaton::addState(const std::string& state) {
     if (state.empty()) {
         return false;
@@ -18,6 +20,7 @@ bool FiniteAutomaton::setInitialState(const std::string& state) {
     }
 
     initialState_ = state;
+    currentState_ = state;
     hasInitialState_ = true;
     return true;
 }
@@ -52,25 +55,122 @@ bool FiniteAutomaton::addTransition(
     return true;
 }
 
+bool FiniteAutomaton::reset() {
+    if (!hasInitialState_) {
+        return false;
+    }
+
+    currentState_ = initialState_;
+    return true;
+}
+
+bool FiniteAutomaton::processSymbol(char symbol) {
+    if (!hasInitialState_ || alphabet_.count(symbol) == 0) {
+        return false;
+    }
+
+    const auto transition = transitions_.find({currentState_, symbol});
+    if (transition == transitions_.end()) {
+        return false;
+    }
+
+    currentState_ = transition->second;
+    return true;
+}
+
+bool FiniteAutomaton::processInput(const std::string& input) {
+    if (!reset()) {
+        return false;
+    }
+
+    for (char symbol : input) {
+        if (!processSymbol(symbol)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+std::string FiniteAutomaton::getCurrentState() const {
+    return currentState_;
+}
+
+void FiniteAutomaton::print(std::ostream& out) const {
+    out << "States: {";
+    for (auto it = states_.begin(); it != states_.end(); ++it) {
+        if (it != states_.begin()) {
+            out << ", ";
+        }
+        out << *it;
+    }
+    out << "}\n";
+
+    out << "Alphabet: {";
+    for (auto it = alphabet_.begin(); it != alphabet_.end(); ++it) {
+        if (it != alphabet_.begin()) {
+            out << ", ";
+        }
+        out << *it;
+    }
+    out << "}\n";
+
+    out << "Initial state: ";
+    if (hasInitialState_) {
+        out << initialState_;
+    } else {
+        out << "<not set>";
+    }
+    out << "\n";
+
+    out << "Final states: {";
+    for (auto it = finalStates_.begin(); it != finalStates_.end(); ++it) {
+        if (it != finalStates_.begin()) {
+            out << ", ";
+        }
+        out << *it;
+    }
+    out << "}\n";
+
+    out << "Current state: ";
+    if (hasInitialState_) {
+        out << currentState_;
+    } else {
+        out << "<not set>";
+    }
+    out << "\n";
+
+    out << "Transitions:\n";
+    if (transitions_.empty()) {
+        out << "  <none>\n";
+        return;
+    }
+
+    for (const auto& transition : transitions_) {
+        out << "  (" << transition.first.first << ", "
+            << transition.first.second << ") -> " << transition.second << "\n";
+    }
+}
+
 bool FiniteAutomaton::accepts(const std::string& input) const {
     if (!hasInitialState_) {
         return false;
     }
 
-    std::string currentState = initialState_;
+    std::string state = initialState_;
 
     for (char symbol : input) {
         if (alphabet_.count(symbol) == 0) {
             return false;
         }
 
-        const auto transition = transitions_.find({currentState, symbol});
+        const auto transition = transitions_.find({state, symbol});
         if (transition == transitions_.end()) {
             return false;
         }
 
-        currentState = transition->second;
+        state = transition->second;
     }
 
-    return finalStates_.count(currentState) != 0;
+    return finalStates_.count(state) != 0;
 }

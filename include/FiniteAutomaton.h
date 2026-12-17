@@ -1,6 +1,7 @@
 #ifndef FINITE_AUTOMATON_H
 #define FINITE_AUTOMATON_H
 
+#include <iosfwd>
 #include <map>
 #include <set>
 #include <string>
@@ -14,6 +15,12 @@ public:
     bool addFinalState(const std::string& state);
     bool addTransition(const std::string& from, char symbol, const std::string& to);
 
+    bool reset();
+    bool processSymbol(char symbol);
+    bool processInput(const std::string& input);
+    std::string getCurrentState() const;
+    void print(std::ostream& out) const;
+
     bool accepts(const std::string& input) const;
 
 private:
@@ -22,6 +29,7 @@ private:
     std::map<std::pair<std::string, char>, std::string> transitions_;
     std::set<std::string> finalStates_;
     std::string initialState_;
+    std::string currentState_;
     bool hasInitialState_ = false;
 };
 

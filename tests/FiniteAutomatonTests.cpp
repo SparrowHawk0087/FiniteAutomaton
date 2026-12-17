@@ -1,6 +1,7 @@
 #include "FiniteAutomaton.h"
 
 #include <iostream>
+#include <sstream>
 #include <string>
 
 namespace {
@@ -71,6 +72,50 @@ int main() {
     expect(!validation.addTransition("q0", '0', "missing"), "transition to unknown state is rejected");
     expect(validation.addTransition("q0", '0', "q1"), "valid transition is added");
     expect(!validation.addTransition("q0", '0', "q0"), "second transition for the same state and symbol is rejected");
+
+    FiniteAutomaton runner = createEvenOnesAutomaton();
+    expect(runner.getCurrentState() == "even", "initial state is current after it is set");
+    expect(runner.processSymbol('1'), "one valid transition can be processed");
+    expect(runner.getCurrentState() == "odd", "current state changes after a transition");
+    expect(runner.processSymbol('0'), "second valid transition can be processed");
+    expect(runner.getCurrentState() == "odd", "transition can lead back to the same state");
+    expect(runner.reset(), "automaton can be reset");
+    expect(runner.getCurrentState() == "even", "reset returns to the initial state");
+    expect(runner.processInput("1010"), "complete input can be processed");
+    expect(runner.getCurrentState() == "even", "processInput leaves the final reached state");
+    expect(runner.processInput("100"), "a valid path is processed even when it is not accepting");
+    expect(runner.getCurrentState() == "odd", "non-accepting input leaves the correct current state");
+    expect(!runner.accepts("100"), "non-accepting input is still rejected by accepts");
+    expect(runner.getCurrentState() == "odd", "accepts does not change current state");
+    expect(!runner.processInput("10a"), "input with an unknown symbol cannot be fully processed");
+    expect(runner.getCurrentState() == "odd", "failed processing keeps the last reached state");
+
+    FiniteAutomaton noInitial;
+    noInitial.addState("q0");
+    expect(noInitial.getCurrentState().empty(), "current state is empty before an initial state is set");
+    expect(!noInitial.reset(), "reset fails if no initial state is set");
+    expect(!noInitial.processSymbol('0'), "symbol cannot be processed before an initial state is set");
+
+    std::ostringstream printed;
+    runner.print(printed);
+    const std::string expectedPrint =
+        "States: {even, odd}\n"
+        "Alphabet: {0, 1}\n"
+        "Initial state: even\n"
+        "Final states: {even}\n"
+        "Current state: odd\n"
+        "Transitions:\n"
+        "  (even, 0) -> even\n"
+        "  (even, 1) -> odd\n"
+        "  (odd, 0) -> odd\n"
+        "  (odd, 1) -> even\n";
+    expect(printed.str() == expectedPrint, "print outputs the complete automaton structure");
+
+    FiniteAutomaton empty;
+    std::ostringstream emptyPrinted;
+    empty.print(emptyPrinted);
+    expect(emptyPrinted.str().find("<not set>") != std::string::npos, "print handles an automaton without an initial state");
+    expect(emptyPrinted.str().find("<none>") != std::string::npos, "print handles an automaton without transitions");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
