@@ -8,7 +8,7 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 - Set the initial state and add final states.
 - Add deterministic transitions.
 - Process an input symbol or a complete string.
-- Get the current state and read the transition table.
+- Get states, alphabet symbols, initial and final states, and the transition table.
 - Check whether the automaton has every required transition.
 - Print the automaton structure.
 - Check whether an input string is accepted.
@@ -19,22 +19,14 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 - `processSymbol(char)` performs one transition. It returns `false` if the symbol is outside the alphabet or the transition is missing.
 - `processInput(string)` resets the automaton and processes the whole string. It returns `true` when every symbol was processed; this does not necessarily mean that the string is accepted. If processing fails, the current state remains the last reached state.
 - `getCurrentState()` returns the current state name. It returns an empty string if no initial state has been set.
+- `getStates()` returns a constant reference to all states.
+- `getAlphabet()` returns a constant reference to the alphabet.
+- `getFinalStates()` returns a constant reference to the final states.
+- `getInitialState()` returns a constant reference to the initial state name. It returns an empty string if no initial state has been set.
 - `getTransitions()` returns a constant reference to the transition table. Each key consists of a pair `(state, symbol)`, and its value is the destination state.
 - `isComplete()` returns `true` when every state has a transition for every symbol in the alphabet. It returns `false` when the state set is empty or at least one transition is missing. The initial state is checked separately.
 - `print(ostream&)` prints states, alphabet, initial and final states, current state, and transitions.
 - `accepts(string)` checks whether the string is accepted without changing the current state.
-
-Example:
-
-```cpp
-const auto& transitions = automaton.getTransitions();
-
-for (const auto& transition : transitions) {
-    const std::string& from = transition.first.first;
-    char symbol = transition.first.second;
-    const std::string& to = transition.second;
-}
-```
 
 ## Build and run
 

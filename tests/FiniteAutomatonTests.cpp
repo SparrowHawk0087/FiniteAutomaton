@@ -44,6 +44,26 @@ int main() {
         )>>,
         "getTransitions must return a const reference"
     );
+    static_assert(std::is_same_v<
+        decltype(std::declval<const FiniteAutomaton&>().getStates()),
+        const std::set<std::string>&>,
+        "getStates must return a const reference"
+    );
+    static_assert(std::is_same_v<
+        decltype(std::declval<const FiniteAutomaton&>().getAlphabet()),
+        const std::set<char>&>,
+        "getAlphabet must return a const reference"
+    );
+    static_assert(std::is_same_v<
+        decltype(std::declval<const FiniteAutomaton&>().getFinalStates()),
+        const std::set<std::string>&>,
+        "getFinalStates must return a const reference"
+    );
+    static_assert(std::is_same_v<
+        decltype(std::declval<const FiniteAutomaton&>().getInitialState()),
+        const std::string&>,
+        "getInitialState must return a const reference"
+    );
 
     FiniteAutomaton automaton = createEvenOnesAutomaton();
 
@@ -164,6 +184,20 @@ int main() {
     noInitialStateForCompleteness.addSymbol('0');
     noInitialStateForCompleteness.addTransition("q0", '0', "q0");
     expect(noInitialStateForCompleteness.isComplete(), "transition completeness does not depend on the initial state");
+
+    expect(automaton.getStates().size() == 2, "getStates returns all states");
+    expect(automaton.getStates().count("even") == 1, "getStates contains the even state");
+    expect(automaton.getStates().count("odd") == 1, "getStates contains the odd state");
+    expect(automaton.getAlphabet().size() == 2, "getAlphabet returns all symbols");
+    expect(automaton.getAlphabet().count('0') == 1, "getAlphabet contains symbol zero");
+    expect(automaton.getAlphabet().count('1') == 1, "getAlphabet contains symbol one");
+    expect(automaton.getFinalStates().size() == 1, "getFinalStates returns all final states");
+    expect(automaton.getFinalStates().count("even") == 1, "getFinalStates contains the even state");
+    expect(automaton.getInitialState() == "even", "getInitialState returns the initial state");
+    expect(empty.getStates().empty(), "getStates returns an empty set for an empty automaton");
+    expect(empty.getAlphabet().empty(), "getAlphabet returns an empty alphabet for an empty automaton");
+    expect(empty.getFinalStates().empty(), "getFinalStates returns an empty set for an empty automaton");
+    expect(empty.getInitialState().empty(), "getInitialState returns an empty string when no initial state is set");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';

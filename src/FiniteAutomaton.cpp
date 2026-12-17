@@ -112,6 +112,22 @@ std::string FiniteAutomaton::getCurrentState() const {
     return currentState_;
 }
 
+const std::set<std::string>& FiniteAutomaton::getStates() const {
+    return states_;
+}
+
+const std::set<char>& FiniteAutomaton::getAlphabet() const {
+    return alphabet_;
+}
+
+const std::set<std::string>& FiniteAutomaton::getFinalStates() const {
+    return finalStates_;
+}
+
+const std::string& FiniteAutomaton::getInitialState() const {
+    return initialState_;
+}
+
 const FiniteAutomaton::TransitionTable& FiniteAutomaton::getTransitions() const {
     return transitions_;
 }
