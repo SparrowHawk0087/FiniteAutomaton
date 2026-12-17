@@ -133,6 +133,38 @@ int main() {
     expect(transition != transitions.end() && transition->second == "odd", "getTransitions returns the correct destination state");
     expect(empty.getTransitions().empty(), "getTransitions returns an empty table for an empty automaton");
 
+    expect(automaton.isComplete(), "automaton with every state-symbol transition is complete");
+
+    FiniteAutomaton partial;
+    partial.addState("q0");
+    partial.addState("q1");
+    partial.addSymbol('0');
+    partial.addSymbol('1');
+    partial.setInitialState("q0");
+    partial.addTransition("q0", '0', "q0");
+    partial.addTransition("q0", '1', "q1");
+    partial.addTransition("q1", '0', "q1");
+    expect(!partial.isComplete(), "one missing state-symbol transition makes the automaton incomplete");
+
+    FiniteAutomaton noTransitions;
+    noTransitions.addState("q0");
+    noTransitions.addSymbol('0');
+    expect(!noTransitions.isComplete(), "automaton with no transitions is incomplete when alphabet is non-empty");
+
+    FiniteAutomaton noStates;
+    noStates.addSymbol('0');
+    expect(!noStates.isComplete(), "automaton without states is incomplete");
+
+    FiniteAutomaton noAlphabet;
+    noAlphabet.addState("q0");
+    expect(noAlphabet.isComplete(), "no alphabet symbols means there are no required transitions");
+
+    FiniteAutomaton noInitialStateForCompleteness;
+    noInitialStateForCompleteness.addState("q0");
+    noInitialStateForCompleteness.addSymbol('0');
+    noInitialStateForCompleteness.addTransition("q0", '0', "q0");
+    expect(noInitialStateForCompleteness.isComplete(), "transition completeness does not depend on the initial state");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 

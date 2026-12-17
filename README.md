@@ -9,6 +9,7 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 - Add deterministic transitions.
 - Process an input symbol or a complete string.
 - Get the current state and read the transition table.
+- Check whether the automaton has every required transition.
 - Print the automaton structure.
 - Check whether an input string is accepted.
 
@@ -19,6 +20,7 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 - `processInput(string)` resets the automaton and processes the whole string. It returns `true` when every symbol was processed; this does not necessarily mean that the string is accepted. If processing fails, the current state remains the last reached state.
 - `getCurrentState()` returns the current state name. It returns an empty string if no initial state has been set.
 - `getTransitions()` returns a constant reference to the transition table. Each key consists of a pair `(state, symbol)`, and its value is the destination state.
+- `isComplete()` returns `true` when every state has a transition for every symbol in the alphabet. It returns `false` when the state set is empty or at least one transition is missing. The initial state is checked separately.
 - `print(ostream&)` prints states, alphabet, initial and final states, current state, and transitions.
 - `accepts(string)` checks whether the string is accepted without changing the current state.
 

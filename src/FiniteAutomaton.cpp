@@ -55,6 +55,22 @@ bool FiniteAutomaton::addTransition(
     return true;
 }
 
+bool FiniteAutomaton::isComplete() const {
+    if (states_.empty()) {
+        return false;
+    }
+
+    for (const std::string& state : states_) {
+        for (char symbol : alphabet_) {
+            if (transitions_.count({state, symbol}) == 0) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 bool FiniteAutomaton::reset() {
     if (!hasInitialState_) {
         return false;
