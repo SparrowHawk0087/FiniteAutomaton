@@ -644,6 +644,66 @@ int main() {
     expect(withoutEpsilonTransitions.accepts("a") == plainNfa.accepts("a"),
         "epsilon-NFA without epsilon transitions behaves like an ordinary NFA");
 
+
+    const NondeterministicFiniteAutomaton epsilonFreeNfa =
+        epsilonNfa.removeEpsilonTransitions();
+
+    const std::set<std::string> expectedEpsilonFreeFinals = {
+        "q2", "q3", "q4"
+    };
+    expect(epsilonFreeNfa.getStates() == epsilonNfa.getStates(),
+        "epsilon removal preserves the state set");
+    expect(epsilonFreeNfa.getAlphabet() == epsilonNfa.getAlphabet(),
+        "epsilon removal preserves the alphabet");
+    expect(epsilonFreeNfa.getInitialState() == epsilonNfa.getInitialState(),
+        "epsilon removal preserves the initial state");
+    expect(epsilonFreeNfa.getFinalStates() == expectedEpsilonFreeFinals,
+        "epsilon removal recalculates final states using epsilon-closures");
+    expect(epsilonFreeNfa.getTransitions().at({"q0", 'a'}) ==
+            NondeterministicFiniteAutomaton::StateSet({"q2", "q3", "q4"}),
+        "epsilon removal includes destinations reached before and after the symbol");
+    expect(epsilonFreeNfa.getTransitions().at({"q1", 'a'}) ==
+            NondeterministicFiniteAutomaton::StateSet({"q2", "q3", "q4"}),
+        "epsilon removal computes transitions for every original state");
+    expect(epsilonFreeNfa.getTransitions().count({"q2", 'a'}) == 0,
+        "epsilon removal leaves a transition absent when no destination is reachable");
+
+    auto compareEpsilonFreeInputs = [&](auto&& self,
+                                        const std::string& prefix,
+                                        int remaining) -> void {
+        expect(epsilonNfa.accepts(prefix) == epsilonFreeNfa.accepts(prefix),
+            "epsilon-NFA and converted NFA agree on a generated input");
+        if (remaining == 0) {
+            return;
+        }
+
+        self(self, prefix + 'a', remaining - 1);
+        self(self, prefix + 'b', remaining - 1);
+    };
+    compareEpsilonFreeInputs(compareEpsilonFreeInputs, "", 6);
+
+    const NondeterministicFiniteAutomaton convertedEpsilonOnlyAcceptance =
+        epsilonOnlyAcceptance.removeEpsilonTransitions();
+    expect(convertedEpsilonOnlyAcceptance.getFinalStates().count("start") != 0,
+        "epsilon removal marks a state final when a final state is epsilon-reachable");
+    expect(convertedEpsilonOnlyAcceptance.accepts(""),
+        "epsilon removal preserves acceptance of the empty string");
+
+    const NondeterministicFiniteAutomaton convertedWithoutEpsilon =
+        withoutEpsilonTransitions.removeEpsilonTransitions();
+    expect(convertedWithoutEpsilon.accepts("a") ==
+            withoutEpsilonTransitions.accepts("a"),
+        "epsilon removal preserves an automaton that has no epsilon transitions");
+
+    const NondeterministicFiniteAutomaton convertedNoInitial =
+        noInitialEpsilonNfa.removeEpsilonTransitions();
+    expect(convertedNoInitial.getStates() == noInitialEpsilonNfa.getStates(),
+        "epsilon removal preserves states when no initial state is set");
+    expect(!convertedNoInitial.hasInitialState(),
+        "epsilon removal leaves the initial state unset when it was absent");
+    expect(!convertedNoInitial.accepts(""),
+        "converted automaton without an initial state rejects the empty string");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 
