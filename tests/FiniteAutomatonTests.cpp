@@ -1,4 +1,5 @@
 #include "AutomatonAlgorithms.h"
+#include "EpsilonNFA.h"
 #include "FiniteAutomaton.h"
 #include "NondeterministicFiniteAutomaton.h"
 
@@ -531,6 +532,117 @@ int main() {
         "DFA with an empty alphabet is complete");
     expect(emptyAlphabetResult.dfa.accepts(""),
         "determinized DFA accepts empty input when the initial NFA state is final");
+
+
+    EpsilonNFA epsilonNfa;
+    expect(epsilonNfa.addState("q0"), "epsilon-NFA adds q0");
+    expect(epsilonNfa.addState("q1"), "epsilon-NFA adds q1");
+    expect(epsilonNfa.addState("q2"), "epsilon-NFA adds q2");
+    expect(epsilonNfa.addState("q3"), "epsilon-NFA adds q3");
+    expect(epsilonNfa.addState("q4"), "epsilon-NFA adds q4");
+    expect(epsilonNfa.addSymbol('a'), "epsilon-NFA adds symbol a");
+    expect(epsilonNfa.addSymbol('b'), "epsilon-NFA adds symbol b");
+    expect(epsilonNfa.setInitialState("q0"), "epsilon-NFA sets its initial state");
+    expect(epsilonNfa.addFinalState("q4"), "epsilon-NFA adds a final state");
+
+    expect(!epsilonNfa.addEpsilonTransition("missing", "q1"),
+        "epsilon-NFA rejects an epsilon transition from an unknown state");
+    expect(!epsilonNfa.addEpsilonTransition("q0", "missing"),
+        "epsilon-NFA rejects an epsilon transition to an unknown state");
+    expect(epsilonNfa.addEpsilonTransition("q0", "q1"),
+        "epsilon-NFA adds an epsilon transition");
+    expect(!epsilonNfa.addEpsilonTransition("q0", "q1"),
+        "epsilon-NFA rejects an identical epsilon transition");
+    expect(epsilonNfa.addEpsilonTransition("q1", "q0"),
+        "epsilon-NFA allows epsilon cycles");
+    expect(epsilonNfa.addTransition("q1", 'a', "q2"),
+        "epsilon-NFA adds an ordinary transition");
+    expect(epsilonNfa.addEpsilonTransition("q2", "q3"),
+        "epsilon-NFA adds another epsilon transition");
+    expect(epsilonNfa.addEpsilonTransition("q3", "q2"),
+        "epsilon-NFA allows a second epsilon cycle");
+    expect(epsilonNfa.addEpsilonTransition("q3", "q4"),
+        "epsilon-NFA adds an epsilon path to a final state");
+
+    const EpsilonNFA::StateSet closureQ0 = {"q0", "q1"};
+    const EpsilonNFA::StateSet closureQ2 = {"q2", "q3", "q4"};
+    const EpsilonNFA::StateSet closureCombined = {
+        "q0", "q1", "q2", "q3", "q4"
+    };
+    expect(epsilonNfa.epsilonClosure({"q0"}) == closureQ0,
+        "epsilon-closure includes the starting state and follows the cycle");
+    expect(epsilonNfa.epsilonClosure({"q2"}) == closureQ2,
+        "epsilon-closure follows a chain and a cycle to the final state");
+    expect(epsilonNfa.epsilonClosure({"q0", "q3"}) == closureCombined,
+        "epsilon-closure unites closures of multiple states");
+    expect(epsilonNfa.epsilonClosure({}).empty(),
+        "epsilon-closure of an empty set is empty");
+    expect(epsilonNfa.epsilonClosure({"missing"}).empty(),
+        "epsilon-closure ignores states outside the automaton");
+
+    expect(epsilonNfa.accepts("a"),
+        "epsilon-NFA accepts a by using epsilon transitions before and after the symbol");
+    expect(!epsilonNfa.accepts(""),
+        "epsilon-NFA rejects empty input when no final state is in the initial closure");
+    expect(!epsilonNfa.accepts("b"),
+        "epsilon-NFA rejects a symbol without an available transition");
+    expect(!epsilonNfa.accepts("ab"),
+        "epsilon-NFA rejects when no transition is available after the input prefix");
+    expect(!epsilonNfa.accepts("x"),
+        "epsilon-NFA rejects a symbol outside the alphabet");
+
+    const NondeterministicFiniteAutomaton& epsilonAsNfa = epsilonNfa;
+    expect(epsilonAsNfa.accepts("a"),
+        "epsilon-NFA acceptance is correctly dispatched through an NFA reference");
+
+    expect(epsilonNfa.getEpsilonTransitions().at("q0") ==
+            EpsilonNFA::StateSet({"q1"}),
+        "epsilon transition getter returns destinations");
+    std::ostringstream epsilonPrinted;
+    epsilonNfa.print(epsilonPrinted);
+    expect(epsilonPrinted.str().find("Epsilon transitions:") != std::string::npos,
+        "epsilon-NFA print includes an epsilon-transition section");
+    expect(epsilonPrinted.str().find("q0 -> {q1}") != std::string::npos,
+        "epsilon-NFA print shows epsilon transitions");
+
+    EpsilonNFA emptyEpsilonNfa;
+    emptyEpsilonNfa.addState("start");
+    emptyEpsilonNfa.setInitialState("start");
+    emptyEpsilonNfa.addFinalState("start");
+    expect(emptyEpsilonNfa.accepts(""),
+        "epsilon-NFA accepts empty input when the initial state is final");
+
+    EpsilonNFA epsilonOnlyAcceptance;
+    epsilonOnlyAcceptance.addState("start");
+    epsilonOnlyAcceptance.addState("finish");
+    epsilonOnlyAcceptance.setInitialState("start");
+    epsilonOnlyAcceptance.addFinalState("finish");
+    epsilonOnlyAcceptance.addEpsilonTransition("start", "finish");
+    expect(epsilonOnlyAcceptance.accepts(""),
+        "epsilon-NFA accepts empty input when a final state is epsilon-reachable");
+
+    EpsilonNFA noInitialEpsilonNfa;
+    noInitialEpsilonNfa.addState("q0");
+    noInitialEpsilonNfa.addFinalState("q0");
+    expect(!noInitialEpsilonNfa.accepts(""),
+        "epsilon-NFA rejects input when no initial state is set");
+
+    NondeterministicFiniteAutomaton plainNfa;
+    plainNfa.addState("q0");
+    plainNfa.addState("q1");
+    plainNfa.addSymbol('a');
+    plainNfa.setInitialState("q0");
+    plainNfa.addFinalState("q1");
+    plainNfa.addTransition("q0", 'a', "q1");
+    EpsilonNFA withoutEpsilonTransitions;
+    withoutEpsilonTransitions.addState("q0");
+    withoutEpsilonTransitions.addState("q1");
+    withoutEpsilonTransitions.addSymbol('a');
+    withoutEpsilonTransitions.setInitialState("q0");
+    withoutEpsilonTransitions.addFinalState("q1");
+    withoutEpsilonTransitions.addTransition("q0", 'a', "q1");
+    expect(withoutEpsilonTransitions.accepts("a") == plainNfa.accepts("a"),
+        "epsilon-NFA without epsilon transitions behaves like an ordinary NFA");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';

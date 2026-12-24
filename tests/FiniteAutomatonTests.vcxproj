@@ -108,11 +108,13 @@
     <ClCompile Include="..\FiniteAutomaton\FiniteAutomaton.cpp" />
     <ClCompile Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.cpp" />
     <ClCompile Include="..\FiniteAutomaton\AutomatonAlgorithms.cpp" />
+    <ClCompile Include="..\FiniteAutomaton\EpsilonNFA.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\FiniteAutomaton\FiniteAutomaton.h" />
     <ClInclude Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.h" />
     <ClInclude Include="..\FiniteAutomaton\AutomatonAlgorithms.h" />
+    <ClInclude Include="..\FiniteAutomaton\EpsilonNFA.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

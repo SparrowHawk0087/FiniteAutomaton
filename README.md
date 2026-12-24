@@ -17,6 +17,7 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Print the automaton structure.
 - Check whether an input string is accepted by a DFA or NFA.
 - Convert an NFA into an equivalent complete DFA using subset construction.
+- Add epsilon transitions and calculate epsilon-closures in an epsilon-NFA.
 
 ## Main methods
 
@@ -44,7 +45,17 @@ The `NondeterministicFiniteAutomaton` class stores a set of destination states f
 - `getNextStates(states, symbol)` returns the union of destinations reachable from the supplied set of states by the symbol.
 - `accepts(string)` starts with the initial state, updates the active-state set for every input symbol, and accepts when at least one active state is final after the whole input is processed.
 - An empty active-state set or a symbol outside the alphabet causes rejection.
-- The class does not implement epsilon transitions yet; they are planned as a separate extension.
+- The class does not implement epsilon transitions; use `EpsilonNFA` for automata with epsilon transitions.
+
+## Epsilon-NFA
+
+The `EpsilonNFA` class extends `NondeterministicFiniteAutomaton` with transitions that do not consume an input symbol.
+
+- `addEpsilonTransition(from, to)` adds an epsilon transition between existing states.
+- `epsilonClosure(states)` returns the supplied valid states and all states reachable through zero or more epsilon transitions. It uses a queue and a visited set, so epsilon cycles are handled safely.
+- `accepts(string)` starts with the epsilon-closure of the initial state. After every input symbol it computes ordinary NFA destinations and then their epsilon-closure. A string is accepted when at least one active state is final after all input symbols have been read.
+- The empty string is accepted when the initial state's epsilon-closure contains a final state.
+- The acceptance method overrides the base NFA method, so calls through an NFA reference still use epsilon-NFA semantics.
 
 ## NFA to DFA conversion
 
@@ -64,7 +75,7 @@ The `AutomatonAlgorithms::determinize()` function applies subset construction:
 3. Set `FiniteAutomaton` as the startup project.
 4. Build and run with **Ctrl+F5**.
 
-The demo shows a DFA that accepts binary strings containing an even number of `1` symbols, then demonstrates an NFA that accepts strings ending in `ab` and the DFA produced from it.
+The demo shows a DFA that accepts binary strings containing an even number of `1` symbols, an NFA that accepts strings ending in `ab`, its determinized DFA, and an epsilon-NFA with an epsilon-cycle.
 
 ## Run tests
 
@@ -72,4 +83,4 @@ The demo shows a DFA that accepts binary strings containing an even number of `1
 2. Build and run with **Ctrl+F5**.
 3. Check the `Passed` and `Failed` counters. The test executable returns exit code `0` when all tests pass.
 
-The test project compiles the same DFA, NFA, and automaton-algorithm implementation files as the demo and keeps the test code separate from the application entry point.
+The test project compiles the same DFA, NFA, epsilon-NFA, and automaton-algorithm implementation files as the demo and keeps the test code separate from the application entry point.

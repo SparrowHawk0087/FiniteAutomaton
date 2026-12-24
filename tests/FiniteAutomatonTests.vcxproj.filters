@@ -15,10 +15,12 @@
     <ClCompile Include="..\FiniteAutomaton\FiniteAutomaton.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="..\FiniteAutomaton\AutomatonAlgorithms.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="..\FiniteAutomaton\EpsilonNFA.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\FiniteAutomaton\FiniteAutomaton.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="..\FiniteAutomaton\AutomatonAlgorithms.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\FiniteAutomaton\EpsilonNFA.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>

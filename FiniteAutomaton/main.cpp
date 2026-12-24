@@ -1,4 +1,5 @@
 #include "AutomatonAlgorithms.h"
+#include "EpsilonNFA.h"
 #include "FiniteAutomaton.h"
 #include "NondeterministicFiniteAutomaton.h"
 
@@ -66,6 +67,39 @@ void demonstrateNFA() {
               << " the example input.\n";
 
 }
+
+void demonstrateEpsilonNFA() {
+    EpsilonNFA automaton;
+
+    automaton.addState("q0");
+    automaton.addState("q1");
+    automaton.addState("q2");
+    automaton.addState("q3");
+
+    automaton.addSymbol('a');
+
+    automaton.setInitialState("q0");
+    automaton.addFinalState("q3");
+
+    automaton.addEpsilonTransition("q0", "q1");
+    automaton.addEpsilonTransition("q1", "q0");
+    automaton.addTransition("q1", 'a', "q2");
+    automaton.addEpsilonTransition("q2", "q3");
+
+    std::cout << "\nEpsilon-NFA example:\n";
+    automaton.print(std::cout);
+
+    std::cout << "Epsilon-closure of {q0}: ";
+    printStateSet(automaton.epsilonClosure({"q0"}));
+    std::cout << '\n';
+
+    const std::string exampleInput = "a";
+    std::cout << "Example input: " << exampleInput << '\n';
+    std::cout << "Result: "
+              << (automaton.accepts(exampleInput) ? "accepted" : "rejected")
+              << '\n';
+}
+
 }
 
 int main() {
@@ -148,5 +182,6 @@ int main() {
     }
 
     demonstrateNFA();
+    demonstrateEpsilonNFA();
     return 0;
 }

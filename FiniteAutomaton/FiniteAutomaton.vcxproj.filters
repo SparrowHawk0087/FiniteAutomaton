@@ -14,11 +14,13 @@
     <ClCompile Include="FiniteAutomaton.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="NondeterministicFiniteAutomaton.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="AutomatonAlgorithms.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="EpsilonNFA.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="main.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FiniteAutomaton.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="NondeterministicFiniteAutomaton.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="AutomatonAlgorithms.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="EpsilonNFA.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>
