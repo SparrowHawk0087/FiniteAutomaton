@@ -22,6 +22,14 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Minimize a DFA by merging equivalent states and removing unreachable states.
 - Demonstrate and test the complete epsilon-NFA → NFA → DFA → minimal DFA conversion pipeline.
 
+## Shared automaton structure
+
+The `AutomatonBase` class stores the components common to finite automata: states, alphabet, initial state, and final states. It also implements adding these elements, their getters, and printing the common part of an automaton.
+
+Both `FiniteAutomaton` (DFA) and `NondeterministicFiniteAutomaton` (NFA) inherit from this class. Their transition tables remain different: a DFA stores one destination state per state-symbol pair, while an NFA stores a set of possible destination states. `EpsilonNFA` continues to extend the NFA with epsilon transitions.
+
+The DFA overrides `setInitialState()` so setting the initial state also resets its current execution state.
+
 ## Main methods
 
 - `reset()` returns the automaton to its initial state.

@@ -104,6 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AutomatonBase.cpp" />
     <ClCompile Include="FiniteAutomaton.cpp" />
     <ClCompile Include="NondeterministicFiniteAutomaton.cpp" />
     <ClCompile Include="AutomatonAlgorithms.cpp" />
@@ -111,6 +112,7 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AutomatonBase.h" />
     <ClInclude Include="FiniteAutomaton.h" />
     <ClInclude Include="NondeterministicFiniteAutomaton.h" />
     <ClInclude Include="AutomatonAlgorithms.h" />
