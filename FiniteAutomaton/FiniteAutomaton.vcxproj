@@ -104,11 +104,19 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AutomatonBase.cpp" />
     <ClCompile Include="FiniteAutomaton.cpp" />
+    <ClCompile Include="NondeterministicFiniteAutomaton.cpp" />
+    <ClCompile Include="AutomatonAlgorithms.cpp" />
+    <ClCompile Include="EpsilonNFA.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AutomatonBase.h" />
     <ClInclude Include="FiniteAutomaton.h" />
+    <ClInclude Include="NondeterministicFiniteAutomaton.h" />
+    <ClInclude Include="AutomatonAlgorithms.h" />
+    <ClInclude Include="EpsilonNFA.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
