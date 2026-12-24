@@ -200,7 +200,7 @@ int main() {
             }
             std::cout << *it;
         }
-        std::cout << "}\\n";
+        std::cout << "}\n";
     }
 
     demonstrateNFA();
