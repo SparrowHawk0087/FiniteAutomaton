@@ -751,6 +751,62 @@ int main() {
     expect(minimizedResult.stateGroups.begin()->first == "M0",
         "minimized states receive stable M identifiers");
 
+    auto distinguishesStates = [&](auto&& self,
+                                   const std::string& first,
+                                   const std::string& second,
+                                   int remaining) -> bool {
+        const bool firstFinal =
+            minimizedDfa.getFinalStates().count(first) != 0;
+        const bool secondFinal =
+            minimizedDfa.getFinalStates().count(second) != 0;
+
+        if (firstFinal != secondFinal) {
+            return true;
+        }
+        if (remaining == 0) {
+            return false;
+        }
+
+        for (char symbol : minimizedDfa.getAlphabet()) {
+            const auto firstTransition =
+                minimizedDfa.getTransitions().find({first, symbol});
+            const auto secondTransition =
+                minimizedDfa.getTransitions().find({second, symbol});
+
+            if (firstTransition == minimizedDfa.getTransitions().end() ||
+                secondTransition == minimizedDfa.getTransitions().end()) {
+                return false;
+            }
+
+            if (self(self, firstTransition->second,
+                     secondTransition->second, remaining - 1)) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    bool everyPairIsDistinguishable = true;
+    const auto& minimizedStates = minimizedDfa.getStates();
+    for (auto first = minimizedStates.begin();
+         first != minimizedStates.end();
+         ++first) {
+        auto second = first;
+        ++second;
+
+        for (; second != minimizedStates.end(); ++second) {
+            if (!distinguishesStates(
+                    distinguishesStates, *first, *second,
+                    static_cast<int>(minimizedStates.size() *
+                                     minimizedStates.size()))) {
+                everyPairIsDistinguishable = false;
+            }
+        }
+    }
+    expect(everyPairIsDistinguishable,
+        "every pair of distinct minimized states has a distinguishing input");
+
     auto compareMinimizedInputs = [&](auto&& self,
                                       const std::string& prefix,
                                       int remaining) -> void {
