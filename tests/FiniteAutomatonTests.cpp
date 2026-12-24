@@ -1,3 +1,4 @@
+#include "AutomatonAlgorithms.h"
 #include "FiniteAutomaton.h"
 #include "NondeterministicFiniteAutomaton.h"
 
@@ -431,6 +432,105 @@ int main() {
         "NFA initial-state getter returns q0");
     expect(nfa.getTransitions().at({"q0", 'a'}) == afterA,
         "NFA transition getter returns all destinations");
+
+
+    const auto determinization = AutomatonAlgorithms::determinize(nfa);
+    const FiniteAutomaton& convertedDfa = determinization.dfa;
+
+    expect(convertedDfa.getStates().size() == 3,
+        "subset construction creates the three reachable subsets for the sample NFA");
+    expect(convertedDfa.getInitialState() == "D0",
+        "determinized DFA uses D0 as its initial state");
+    expect(determinization.stateSubsets.at("D0") ==
+            NondeterministicFiniteAutomaton::StateSet({"q0"}),
+        "D0 represents the initial NFA state");
+    expect(determinization.stateSubsets.at("D1") ==
+            NondeterministicFiniteAutomaton::StateSet({"q0", "q1"}),
+        "D1 represents both destinations after reading a");
+    expect(determinization.stateSubsets.at("D2") ==
+            NondeterministicFiniteAutomaton::StateSet({"q0", "q2"}),
+        "D2 represents the union of destinations after reading ab");
+    expect(convertedDfa.getFinalStates() == std::set<std::string>({"D2"}),
+        "a DFA subset is final when it contains at least one NFA final state");
+    expect(convertedDfa.isComplete(),
+        "subset construction creates a complete DFA for the sample NFA");
+    expect(convertedDfa.getTransitions().size() == 6,
+        "subset construction creates one transition per subset and alphabet symbol");
+    expect(convertedDfa.accepts("ab"),
+        "determinized DFA accepts an input accepted by the NFA");
+    expect(convertedDfa.accepts("aab"),
+        "determinized DFA accepts another input accepted by the NFA");
+    expect(!convertedDfa.accepts("aba"),
+        "determinized DFA rejects an input rejected by the NFA");
+
+    auto compareShortInputs = [&](auto&& self,
+                                  const std::string& prefix,
+                                  int remaining) -> void {
+        expect(nfa.accepts(prefix) == convertedDfa.accepts(prefix),
+            "NFA and converted DFA agree on a generated input");
+        if (remaining == 0) {
+            return;
+        }
+
+        self(self, prefix + 'a', remaining - 1);
+        self(self, prefix + 'b', remaining - 1);
+    };
+    compareShortInputs(compareShortInputs, "", 6);
+
+    NondeterministicFiniteAutomaton sinkNfa;
+    sinkNfa.addState("s0");
+    sinkNfa.addState("s1");
+    sinkNfa.addSymbol('0');
+    sinkNfa.addSymbol('1');
+    sinkNfa.setInitialState("s0");
+    sinkNfa.addFinalState("s1");
+    sinkNfa.addTransition("s0", '0', "s1");
+    sinkNfa.addTransition("s1", '0', "s1");
+
+    const auto sinkResult = AutomatonAlgorithms::determinize(sinkNfa);
+    expect(sinkResult.dfa.isComplete(),
+        "determinization creates a complete DFA when the NFA has missing transitions");
+
+    std::string emptySubsetState;
+    for (const auto& entry : sinkResult.stateSubsets) {
+        if (entry.second.empty()) {
+            emptySubsetState = entry.first;
+            break;
+        }
+    }
+    expect(!emptySubsetState.empty(),
+        "determinization creates a state for the empty subset");
+    if (!emptySubsetState.empty()) {
+        const auto& dfaTransitions = sinkResult.dfa.getTransitions();
+        expect(dfaTransitions.at({emptySubsetState, '0'}) == emptySubsetState,
+            "empty-subset state loops to itself on zero");
+        expect(dfaTransitions.at({emptySubsetState, '1'}) == emptySubsetState,
+            "empty-subset state loops to itself on one");
+        expect(!sinkResult.dfa.getFinalStates().count(emptySubsetState),
+            "empty-subset state is not final");
+    }
+
+    NondeterministicFiniteAutomaton noInitialForDeterminization;
+    noInitialForDeterminization.addState("q0");
+    const auto noInitialResult =
+        AutomatonAlgorithms::determinize(noInitialForDeterminization);
+    expect(noInitialResult.dfa.getStates().empty(),
+        "determinization returns an empty DFA when the NFA has no initial state");
+    expect(noInitialResult.stateSubsets.empty(),
+        "determinization has no subset mapping when the NFA has no initial state");
+
+    NondeterministicFiniteAutomaton emptyAlphabetNfa;
+    emptyAlphabetNfa.addState("only");
+    emptyAlphabetNfa.setInitialState("only");
+    emptyAlphabetNfa.addFinalState("only");
+    const auto emptyAlphabetResult =
+        AutomatonAlgorithms::determinize(emptyAlphabetNfa);
+    expect(emptyAlphabetResult.dfa.getStates().size() == 1,
+        "determinization keeps the initial subset when the alphabet is empty");
+    expect(emptyAlphabetResult.dfa.isComplete(),
+        "DFA with an empty alphabet is complete");
+    expect(emptyAlphabetResult.dfa.accepts(""),
+        "determinized DFA accepts empty input when the initial NFA state is final");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';

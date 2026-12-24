@@ -107,10 +107,12 @@
     <ClCompile Include="FiniteAutomatonTests.cpp" />
     <ClCompile Include="..\FiniteAutomaton\FiniteAutomaton.cpp" />
     <ClCompile Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.cpp" />
+    <ClCompile Include="..\FiniteAutomaton\AutomatonAlgorithms.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\FiniteAutomaton\FiniteAutomaton.h" />
     <ClInclude Include="..\FiniteAutomaton\NondeterministicFiniteAutomaton.h" />
+    <ClInclude Include="..\FiniteAutomaton\AutomatonAlgorithms.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

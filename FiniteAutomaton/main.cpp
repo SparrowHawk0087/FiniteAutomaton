@@ -1,3 +1,4 @@
+#include "AutomatonAlgorithms.h"
 #include "FiniteAutomaton.h"
 #include "NondeterministicFiniteAutomaton.h"
 
@@ -48,6 +49,22 @@ void demonstrateNFA() {
     std::cout << "Result: "
               << (nfa.accepts(exampleInput) ? "accepted" : "rejected")
               << '\n';
+    const auto determinization = AutomatonAlgorithms::determinize(nfa);
+
+    std::cout << "\nDFA created from the NFA:\n";
+    determinization.dfa.print(std::cout);
+
+    std::cout << "Subset mapping:\n";
+    for (const auto& entry : determinization.stateSubsets) {
+        std::cout << "  " << entry.first << " = ";
+        printStateSet(entry.second);
+        std::cout << '\n';
+    }
+
+    std::cout << "The converted DFA "
+              << (determinization.dfa.accepts(exampleInput) ? "accepts" : "rejects")
+              << " the example input.\n";
+
 }
 }
 

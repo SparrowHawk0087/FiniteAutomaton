@@ -16,6 +16,7 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Check whether the automaton has every required transition.
 - Print the automaton structure.
 - Check whether an input string is accepted by a DFA or NFA.
+- Convert an NFA into an equivalent complete DFA using subset construction.
 
 ## Main methods
 
@@ -45,6 +46,17 @@ The `NondeterministicFiniteAutomaton` class stores a set of destination states f
 - An empty active-state set or a symbol outside the alphabet causes rejection.
 - The class does not implement epsilon transitions yet; they are planned as a separate extension.
 
+## NFA to DFA conversion
+
+The `AutomatonAlgorithms::determinize()` function applies subset construction:
+
+- The initial DFA state represents the singleton set containing the NFA initial state.
+- A DFA transition is the union of all NFA destinations for the current subset and input symbol.
+- A DFA state is final if its subset contains at least one NFA final state.
+- Each discovered subset receives an identifier `D0`, `D1`, and so on. `DeterminizationResult::stateSubsets` stores the corresponding NFA state sets.
+- The empty subset is included when a transition has no destination. It becomes a non-final sink state with loops on every alphabet symbol, so the resulting DFA is complete.
+- If the NFA has no initial state, the function returns an empty DFA and an empty subset mapping.
+
 ## Build and run
 
 1. Open `FiniteAutomaton.sln` in Visual Studio 2022.
@@ -52,7 +64,7 @@ The `NondeterministicFiniteAutomaton` class stores a set of destination states f
 3. Set `FiniteAutomaton` as the startup project.
 4. Build and run with **Ctrl+F5**.
 
-The demo shows a DFA that accepts binary strings containing an even number of `1` symbols, then demonstrates an NFA that accepts strings ending in `ab`.
+The demo shows a DFA that accepts binary strings containing an even number of `1` symbols, then demonstrates an NFA that accepts strings ending in `ab` and the DFA produced from it.
 
 ## Run tests
 
@@ -60,4 +72,4 @@ The demo shows a DFA that accepts binary strings containing an even number of `1
 2. Build and run with **Ctrl+F5**.
 3. Check the `Passed` and `Failed` counters. The test executable returns exit code `0` when all tests pass.
 
-The test project compiles the same DFA and NFA implementation files as the demo and keeps the test code separate from the application entry point.
+The test project compiles the same DFA, NFA, and automaton-algorithm implementation files as the demo and keeps the test code separate from the application entry point.
