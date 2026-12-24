@@ -4,6 +4,7 @@
 #include "NondeterministicFiniteAutomaton.h"
 
 #include <map>
+#include <set>
 #include <string>
 
 namespace AutomatonAlgorithms {
