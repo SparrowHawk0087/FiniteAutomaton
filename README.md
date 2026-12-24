@@ -31,16 +31,17 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 
 ## Build and run
 
-```bash
-cmake -S . -B build
-cmake --build build
-./build/finite_automaton_demo
-```
+1. Open `FiniteAutomaton.sln` in Visual Studio 2022.
+2. Select the `Debug | x64` configuration.
+3. Set `FiniteAutomaton` as the startup project.
+4. Build and run with **Ctrl+F5**.
 
 The demo shows the automaton structure, processes a binary string, and reports the reached state and whether the string is accepted. The example automaton accepts strings containing an even number of `1` symbols.
 
 ## Run tests
 
-```bash
-ctest --test-dir build --output-on-failure
-```
+1. Set `FiniteAutomatonTests` as the startup project.
+2. Build and run with **Ctrl+F5**.
+3. Check the `Passed` and `Failed` counters. The test executable returns exit code `0` when all tests pass.
+
+The test project compiles the same `FiniteAutomaton.cpp` implementation as the demo and keeps the test code separate from the application entry point.
