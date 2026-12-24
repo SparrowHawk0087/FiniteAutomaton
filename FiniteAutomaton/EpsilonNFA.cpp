@@ -84,9 +84,9 @@ EpsilonNFA::getEpsilonTransitions() const {
 void EpsilonNFA::print(std::ostream& out) const {
     NondeterministicFiniteAutomaton::print(out);
 
-    out << "Epsilon transitions:\\n";
+    out << "Epsilon transitions:\n";
     if (epsilonTransitions_.empty()) {
-        out << "  <none>\\n";
+        out << "  <none>\n";
         return;
     }
 
@@ -102,6 +102,6 @@ void EpsilonNFA::print(std::ostream& out) const {
             out << *it;
         }
 
-        out << "}\\n";
+        out << "}\n";
     }
 }
