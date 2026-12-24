@@ -105,6 +105,30 @@ void demonstrateEpsilonNFA() {
     std::cout << "Result after removal: "
               << (epsilonFreeNfa.accepts(exampleInput) ? "accepted" : "rejected")
               << '\n';
+
+    const auto determinized = AutomatonAlgorithms::determinize(epsilonFreeNfa);
+    std::cout << "\nDFA created from the epsilon-free NFA:\n";
+    determinized.dfa.print(std::cout);
+
+    const auto minimized = AutomatonAlgorithms::minimizeDFA(determinized.dfa);
+    std::cout << "\nMinimal DFA:\n";
+    minimized.dfa.print(std::cout);
+    std::cout << "Minimal-state groups:\n";
+    for (const auto& group : minimized.stateGroups) {
+        std::cout << "  " << group.first << " = ";
+        printStateSet(group.second);
+        std::cout << '\n';
+    }
+
+    std::cout << "Pipeline results for '" << exampleInput << "': "
+              << (automaton.accepts(exampleInput) ? "epsilon-NFA accepts" : "epsilon-NFA rejects")
+              << ", "
+              << (epsilonFreeNfa.accepts(exampleInput) ? "NFA accepts" : "NFA rejects")
+              << ", "
+              << (determinized.dfa.accepts(exampleInput) ? "DFA accepts" : "DFA rejects")
+              << ", "
+              << (minimized.dfa.accepts(exampleInput) ? "minimal DFA accepts" : "minimal DFA rejects")
+              << '\n';
 }
 
 }

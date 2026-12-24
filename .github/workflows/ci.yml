@@ -1,0 +1,38 @@
+name: C++ build and tests
+
+on:
+  push:
+    branches:
+      - main
+      - feat/trace-and-reachability
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and run tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -IFiniteAutomaton \
+            tests/FiniteAutomatonTests.cpp \
+            FiniteAutomaton/FiniteAutomaton.cpp \
+            FiniteAutomaton/NondeterministicFiniteAutomaton.cpp \
+            FiniteAutomaton/EpsilonNFA.cpp \
+            FiniteAutomaton/AutomatonAlgorithms.cpp \
+            -o /tmp/finite-automaton-tests
+          /tmp/finite-automaton-tests
+
+      - name: Build demo
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -IFiniteAutomaton \
+            FiniteAutomaton/main.cpp \
+            FiniteAutomaton/FiniteAutomaton.cpp \
+            FiniteAutomaton/NondeterministicFiniteAutomaton.cpp \
+            FiniteAutomaton/EpsilonNFA.cpp \
+            FiniteAutomaton/AutomatonAlgorithms.cpp \
+            -o /tmp/finite-automaton-demo

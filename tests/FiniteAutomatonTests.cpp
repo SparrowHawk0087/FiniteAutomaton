@@ -887,6 +887,65 @@ int main() {
     expect(collisionResult.sinkState == "__sink1",
         "minimization avoids collisions when naming the generated sink state");
 
+
+    const auto pipelineNfa = epsilonNfa.removeEpsilonTransitions();
+    const auto pipelineDeterminization =
+        AutomatonAlgorithms::determinize(pipelineNfa);
+    const auto pipelineMinimization =
+        AutomatonAlgorithms::minimizeDFA(pipelineDeterminization.dfa);
+
+    expect(pipelineNfa.accepts("a") == epsilonNfa.accepts("a"),
+        "full pipeline: epsilon removal preserves an accepted word");
+    expect(pipelineDeterminization.dfa.accepts("a") == epsilonNfa.accepts("a"),
+        "full pipeline: determinization preserves an accepted word");
+    expect(pipelineMinimization.dfa.accepts("a") == epsilonNfa.accepts("a"),
+        "full pipeline: minimization preserves an accepted word");
+    expect(!pipelineMinimization.dfa.accepts(""),
+        "full pipeline: rejects the empty word when it is not in the original language");
+    expect(pipelineMinimization.dfa.getStates().size() == 3,
+        "full pipeline: produces the expected three-state minimal DFA");
+    expect(pipelineDeterminization.dfa.isComplete(),
+        "full pipeline: determinization produces a complete DFA");
+    expect(pipelineMinimization.dfa.isComplete(),
+        "full pipeline: minimization keeps the resulting DFA complete");
+    expect(pipelineMinimization.dfa.getUnreachableStates().empty(),
+        "full pipeline: the final DFA has no unreachable states");
+
+    auto compareFullPipeline = [&](auto&& self,
+                                   const std::string& prefix,
+                                   int remaining) -> void {
+        const bool originalResult = epsilonNfa.accepts(prefix);
+        expect(
+            pipelineNfa.accepts(prefix) == originalResult &&
+            pipelineDeterminization.dfa.accepts(prefix) == originalResult &&
+            pipelineMinimization.dfa.accepts(prefix) == originalResult,
+            "full pipeline: all four automata agree on a generated input"
+        );
+
+        if (remaining == 0) {
+            return;
+        }
+
+        self(self, prefix + 'a', remaining - 1);
+        self(self, prefix + 'b', remaining - 1);
+    };
+    compareFullPipeline(compareFullPipeline, "", 6);
+
+    const auto emptyWordPipelineNfa =
+        epsilonOnlyAcceptance.removeEpsilonTransitions();
+    const auto emptyWordPipelineDfa =
+        AutomatonAlgorithms::determinize(emptyWordPipelineNfa);
+    const auto emptyWordPipelineMinimized =
+        AutomatonAlgorithms::minimizeDFA(emptyWordPipelineDfa.dfa);
+    expect(epsilonOnlyAcceptance.accepts(""),
+        "full pipeline edge case: source epsilon-NFA accepts the empty word");
+    expect(emptyWordPipelineNfa.accepts(""),
+        "full pipeline edge case: epsilon-free NFA accepts the empty word");
+    expect(emptyWordPipelineDfa.dfa.accepts(""),
+        "full pipeline edge case: determinized DFA accepts the empty word");
+    expect(emptyWordPipelineMinimized.dfa.accepts(""),
+        "full pipeline edge case: minimized DFA accepts the empty word");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 

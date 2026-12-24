@@ -20,6 +20,7 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Add epsilon transitions and calculate epsilon-closures in an epsilon-NFA.
 - Remove epsilon transitions while preserving the accepted language.
 - Minimize a DFA by merging equivalent states and removing unreachable states.
+- Demonstrate and test the complete epsilon-NFA → NFA → DFA → minimal DFA conversion pipeline.
 
 ## Main methods
 
@@ -95,6 +96,17 @@ The `AutomatonAlgorithms::minimizeDFA()` function applies Moore's partition-refi
 - Every final partition becomes one state in the minimized DFA. Result names use `M0`, `M1`, and so on.
 - `MinimizationResult::stateGroups` maps each new state to its source-state group. When a sink state was needed, its generated name is also included in the corresponding group and exposed through `sinkState`.
 - The result is a complete DFA equivalent to the input DFA.
+
+## Full conversion pipeline
+
+The demo in `demonstrateEpsilonNFA()` shows the full sequence:
+
+1. Build an epsilon-NFA.
+2. Remove epsilon transitions with `removeEpsilonTransitions()`.
+3. Convert the resulting NFA to a DFA with `determinize()`.
+4. Minimize the DFA with `minimizeDFA()`.
+
+The integration tests compare the accepted language at all four stages for every input over the example alphabet `{a, b}` up to length 6, including the empty word. A separate case checks that acceptance of the empty word through epsilon transitions is preserved throughout the entire sequence.
 
 ## Build and run
 
