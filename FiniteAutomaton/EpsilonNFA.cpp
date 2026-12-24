@@ -76,6 +76,46 @@ bool EpsilonNFA::accepts(const std::string& input) const {
     return false;
 }
 
+
+NondeterministicFiniteAutomaton
+EpsilonNFA::removeEpsilonTransitions() const {
+    NondeterministicFiniteAutomaton result;
+
+    for (const std::string& state : getStates()) {
+        result.addState(state);
+    }
+
+    for (char symbol : getAlphabet()) {
+        result.addSymbol(symbol);
+    }
+
+    if (hasInitialState()) {
+        result.setInitialState(getInitialState());
+    }
+
+    for (const std::string& state : getStates()) {
+        const StateSet closure = epsilonClosure({state});
+
+        for (const std::string& finalState : getFinalStates()) {
+            if (closure.count(finalState) != 0) {
+                result.addFinalState(state);
+                break;
+            }
+        }
+
+        for (char symbol : getAlphabet()) {
+            StateSet nextStates = getNextStates(closure, symbol);
+            nextStates = epsilonClosure(nextStates);
+
+            for (const std::string& nextState : nextStates) {
+                result.addTransition(state, symbol, nextState);
+            }
+        }
+    }
+
+    return result;
+}
+
 const EpsilonNFA::EpsilonTransitionTable&
 EpsilonNFA::getEpsilonTransitions() const {
     return epsilonTransitions_;
