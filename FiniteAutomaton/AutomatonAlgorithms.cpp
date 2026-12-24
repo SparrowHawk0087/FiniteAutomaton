@@ -1,5 +1,6 @@
 #include "AutomatonAlgorithms.h"
 
+#include <cstddef>
 #include <queue>
 #include <vector>
 
