@@ -4,6 +4,7 @@
 
 #include <iosfwd>
 #include <map>
+#include <string>
 #include <utility>
 
 class NondeterministicFiniteAutomaton : public AutomatonBase {
@@ -12,15 +13,15 @@ public:
     using TransitionKey = std::pair<State, char>;
     using TransitionTable = std::map<TransitionKey, StateSet>;
 
-    virtual ~NondeterministicFiniteAutomaton() = default;
+    ~NondeterministicFiniteAutomaton() override = default;
 
     bool addTransition(const State& from, char symbol, const State& to);
 
     StateSet getNextStates(const StateSet& currentStates, char symbol) const;
-    virtual bool accepts(const std::string& input) const;
+    bool accepts(const std::string& input) const override;
 
     const TransitionTable& getTransitions() const;
-    void print(std::ostream& out) const;
+    void print(std::ostream& out) const override;
 
 private:
     TransitionTable transitions_;

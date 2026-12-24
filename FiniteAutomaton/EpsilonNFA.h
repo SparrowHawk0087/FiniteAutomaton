@@ -17,7 +17,7 @@ public:
     NondeterministicFiniteAutomaton removeEpsilonTransitions() const;
 
     const EpsilonTransitionTable& getEpsilonTransitions() const;
-    void print(std::ostream& out) const;
+    void print(std::ostream& out) const override;
 
 private:
     EpsilonTransitionTable epsilonTransitions_;

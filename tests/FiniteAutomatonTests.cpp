@@ -43,6 +43,8 @@ FiniteAutomaton createEvenOnesAutomaton() {
 }
 
 int main() {
+    static_assert(std::is_abstract_v<AutomatonBase>,
+        "AutomatonBase must define an interface for concrete automata");
     static_assert(std::is_base_of_v<AutomatonBase, FiniteAutomaton>,
         "DFA must inherit common automaton functionality");
     static_assert(std::is_base_of_v<AutomatonBase, NondeterministicFiniteAutomaton>,
@@ -90,6 +92,9 @@ int main() {
     );
 
     FiniteAutomaton automaton = createEvenOnesAutomaton();
+    const AutomatonBase& dfaAsBase = automaton;
+    expect(dfaAsBase.accepts("11"),
+        "DFA acceptance is available through the base-class interface");
 
     expect(automaton.accepts(""), "empty string is accepted when the initial state is final");
     expect(automaton.accepts("0"), "string with no ones is accepted");
@@ -403,6 +408,9 @@ int main() {
     expect(nfa.getNextStates({"q1"}, 'a').empty(),
         "NFA returns an empty set when no transition exists");
 
+    const AutomatonBase& nfaAsBase = nfa;
+    expect(nfaAsBase.accepts("ab"),
+        "NFA acceptance is available through the base-class interface");
     expect(nfa.accepts("ab"), "NFA accepts ab through one successful branch");
     expect(nfa.accepts("aab"), "NFA accepts aab");
     expect(nfa.accepts("bab"), "NFA accepts bab");
@@ -601,6 +609,15 @@ int main() {
     const NondeterministicFiniteAutomaton& epsilonAsNfa = epsilonNfa;
     expect(epsilonAsNfa.accepts("a"),
         "epsilon-NFA acceptance is correctly dispatched through an NFA reference");
+
+    const AutomatonBase& epsilonAsAutomaton = epsilonNfa;
+    expect(epsilonAsAutomaton.accepts("a"),
+        "epsilon-NFA acceptance is dispatched through the common base interface");
+
+    std::ostringstream epsilonBasePrinted;
+    epsilonAsAutomaton.print(epsilonBasePrinted);
+    expect(epsilonBasePrinted.str().find("Epsilon transitions:") != std::string::npos,
+        "epsilon-NFA printing is dispatched through the common base interface");
 
     expect(epsilonNfa.getEpsilonTransitions().at("q0") ==
             EpsilonNFA::StateSet({"q1"}),

@@ -24,11 +24,11 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 
 ## Shared automaton structure
 
-The `AutomatonBase` class stores the components common to finite automata: states, alphabet, initial state, and final states. It also implements adding these elements, their getters, and printing the common part of an automaton.
+The abstract `AutomatonBase` class stores the components common to finite automata: states, alphabet, initial state, and final states. It also implements adding these elements, their getters, and printing the common part of an automaton. Its virtual `accepts()` and `print()` methods provide a common interface for working with a DFA, NFA, or epsilon-NFA through a base-class reference.
 
 Both `FiniteAutomaton` (DFA) and `NondeterministicFiniteAutomaton` (NFA) inherit from this class. Their transition tables remain different: a DFA stores one destination state per state-symbol pair, while an NFA stores a set of possible destination states. `EpsilonNFA` continues to extend the NFA with epsilon transitions.
 
-The DFA overrides `setInitialState()` so setting the initial state also resets its current execution state. The base class also provides protected membership checks for states, alphabet symbols, and final states, so validation is shared without merging the different transition-table implementations.
+The DFA overrides `setInitialState()` so setting the initial state also resets its current execution state. The NFA and epsilon-NFA override the virtual printing operation, so epsilon transitions remain visible even when the object is accessed through a base-class reference. The base class also provides protected membership checks for states, alphabet symbols, and final states, so validation is shared without merging the different transition-table implementations.
 
 ## Main methods
 

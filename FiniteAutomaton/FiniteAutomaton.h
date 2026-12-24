@@ -4,6 +4,7 @@
 
 #include <iosfwd>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,9 +34,9 @@ public:
     const TransitionTable& getTransitions() const;
     std::set<State> getReachableStates() const;
     std::set<State> getUnreachableStates() const;
-    void print(std::ostream& out) const;
+    void print(std::ostream& out) const override;
 
-    bool accepts(const std::string& input) const;
+    bool accepts(const std::string& input) const override;
 
 private:
     bool processInputImpl(const std::string& input, ExecutionTrace* trace);

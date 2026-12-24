@@ -18,6 +18,9 @@ public:
     virtual bool setInitialState(const State& state);
     bool addFinalState(const State& state);
 
+    virtual bool accepts(const std::string& input) const = 0;
+    virtual void print(std::ostream& out) const = 0;
+
     bool hasInitialState() const;
 
     const StateSet& getStates() const;
