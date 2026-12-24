@@ -79,37 +79,38 @@ bool FiniteAutomaton::processSymbol(char symbol) {
 }
 
 bool FiniteAutomaton::processInput(const std::string& input) {
-    if (!reset()) {
-        return false;
-    }
-
-    for (char symbol : input) {
-        if (!processSymbol(symbol)) {
-            return false;
-        }
-    }
-
-    return true;
+    return processInputImpl(input, nullptr);
 }
 
 bool FiniteAutomaton::processInputWithTrace(
     const std::string& input,
     ExecutionTrace& trace
 ) {
-    trace.clear();
+    return processInputImpl(input, &trace);
+}
+
+bool FiniteAutomaton::processInputImpl(
+    const std::string& input,
+    ExecutionTrace* trace
+) {
+    if (trace != nullptr) {
+        trace->clear();
+    }
 
     if (!reset()) {
         return false;
     }
 
     for (char symbol : input) {
-        const std::string from = currentState_;
+        const State from = currentState_;
 
         if (!processSymbol(symbol)) {
             return false;
         }
 
-        trace.push_back({from, symbol, currentState_});
+        if (trace != nullptr) {
+            trace->push_back({from, symbol, currentState_});
+        }
     }
 
     return true;

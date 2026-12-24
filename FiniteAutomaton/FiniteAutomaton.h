@@ -38,6 +38,8 @@ public:
     bool accepts(const std::string& input) const;
 
 private:
+    bool processInputImpl(const std::string& input, ExecutionTrace* trace);
+
     TransitionTable transitions_;
     State currentState_;
 };
