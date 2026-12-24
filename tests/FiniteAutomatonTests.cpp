@@ -413,12 +413,12 @@ int main() {
     expect(emptyInputAccepted.accepts(""),
         "NFA accepts empty input when its initial state is final");
 
-    NondeterministicFiniteAutomaton noInitial;
-    noInitial.addState("q0");
-    noInitial.addFinalState("q0");
-    expect(!noInitial.accepts(""),
+    NondeterministicFiniteAutomaton nfaWithoutInitial;
+    nfaWithoutInitial.addState("q0");
+    nfaWithoutInitial.addFinalState("q0");
+    expect(!nfaWithoutInitial.accepts(""),
         "NFA rejects input when no initial state is set");
-    expect(!noInitial.hasInitialState(),
+    expect(!nfaWithoutInitial.hasInitialState(),
         "NFA reports a missing initial state");
 
     std::ostringstream nfaPrinted;
