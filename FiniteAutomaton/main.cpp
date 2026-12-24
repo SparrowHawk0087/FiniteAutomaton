@@ -98,6 +98,13 @@ void demonstrateEpsilonNFA() {
     std::cout << "Result: "
               << (automaton.accepts(exampleInput) ? "accepted" : "rejected")
               << '\n';
+
+    const auto epsilonFreeNfa = automaton.removeEpsilonTransitions();
+    std::cout << "\nEquivalent NFA without epsilon transitions:\n";
+    epsilonFreeNfa.print(std::cout);
+    std::cout << "Result after removal: "
+              << (epsilonFreeNfa.accepts(exampleInput) ? "accepted" : "rejected")
+              << '\n';
 }
 
 }
