@@ -1,6 +1,7 @@
 #include "FiniteAutomaton.h"
 
 #include <ostream>
+#include <queue>
 
 bool FiniteAutomaton::addState(const std::string& state) {
     if (state.empty()) {
@@ -108,6 +109,29 @@ bool FiniteAutomaton::processInput(const std::string& input) {
     return true;
 }
 
+bool FiniteAutomaton::processInputWithTrace(
+    const std::string& input,
+    ExecutionTrace& trace
+) {
+    trace.clear();
+
+    if (!reset()) {
+        return false;
+    }
+
+    for (char symbol : input) {
+        const std::string from = currentState_;
+
+        if (!processSymbol(symbol)) {
+            return false;
+        }
+
+        trace.push_back({from, symbol, currentState_});
+    }
+
+    return true;
+}
+
 std::string FiniteAutomaton::getCurrentState() const {
     return currentState_;
 }
@@ -130,6 +154,47 @@ const std::string& FiniteAutomaton::getInitialState() const {
 
 const FiniteAutomaton::TransitionTable& FiniteAutomaton::getTransitions() const {
     return transitions_;
+}
+
+std::set<std::string> FiniteAutomaton::getReachableStates() const {
+    std::set<std::string> reachableStates;
+
+    if (!hasInitialState_) {
+        return reachableStates;
+    }
+
+    std::queue<std::string> statesToVisit;
+    reachableStates.insert(initialState_);
+    statesToVisit.push(initialState_);
+
+    while (!statesToVisit.empty()) {
+        const std::string state = statesToVisit.front();
+        statesToVisit.pop();
+
+        for (char symbol : alphabet_) {
+            const auto transition = transitions_.find({state, symbol});
+
+            if (transition != transitions_.end() &&
+                reachableStates.insert(transition->second).second) {
+                statesToVisit.push(transition->second);
+            }
+        }
+    }
+
+    return reachableStates;
+}
+
+std::set<std::string> FiniteAutomaton::getUnreachableStates() const {
+    const std::set<std::string> reachableStates = getReachableStates();
+    std::set<std::string> unreachableStates;
+
+    for (const std::string& state : states_) {
+        if (reachableStates.count(state) == 0) {
+            unreachableStates.insert(state);
+        }
+    }
+
+    return unreachableStates;
 }
 
 void FiniteAutomaton::print(std::ostream& out) const {
