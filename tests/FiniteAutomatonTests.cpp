@@ -704,6 +704,133 @@ int main() {
     expect(!convertedNoInitial.accepts(""),
         "converted automaton without an initial state rejects the empty string");
 
+
+    FiniteAutomaton equivalentStatesDfa;
+    equivalentStatesDfa.addState("start");
+    equivalentStatesDfa.addState("left");
+    equivalentStatesDfa.addState("right");
+    equivalentStatesDfa.addState("finish");
+    equivalentStatesDfa.addState("unreachable");
+    equivalentStatesDfa.addSymbol('0');
+    equivalentStatesDfa.addSymbol('1');
+    equivalentStatesDfa.setInitialState("start");
+    equivalentStatesDfa.addFinalState("finish");
+    equivalentStatesDfa.addTransition("start", '0', "left");
+    equivalentStatesDfa.addTransition("start", '1', "right");
+    equivalentStatesDfa.addTransition("left", '0', "finish");
+    equivalentStatesDfa.addTransition("left", '1', "left");
+    equivalentStatesDfa.addTransition("right", '0', "finish");
+    equivalentStatesDfa.addTransition("right", '1', "right");
+    equivalentStatesDfa.addTransition("finish", '0', "finish");
+    equivalentStatesDfa.addTransition("finish", '1', "finish");
+    equivalentStatesDfa.addTransition("unreachable", '0', "unreachable");
+    equivalentStatesDfa.addTransition("unreachable", '1', "unreachable");
+
+    const auto minimizedResult =
+        AutomatonAlgorithms::minimizeDFA(equivalentStatesDfa);
+    const FiniteAutomaton& minimizedDfa = minimizedResult.dfa;
+
+    expect(minimizedDfa.getStates().size() == 3,
+        "minimization merges equivalent states and removes unreachable states");
+    expect(minimizedDfa.isComplete(),
+        "minimization keeps a complete input DFA complete");
+    expect(minimizedDfa.getUnreachableStates().empty(),
+        "minimized DFA contains no unreachable states");
+    expect(minimizedResult.stateGroups.size() == 3,
+        "minimization returns a group mapping for every result state");
+
+    bool leftAndRightMerged = false;
+    for (const auto& group : minimizedResult.stateGroups) {
+        if (group.second.count("left") != 0 &&
+            group.second.count("right") != 0) {
+            leftAndRightMerged = true;
+        }
+    }
+    expect(leftAndRightMerged,
+        "minimization merges left and right states with equivalent future behavior");
+    expect(minimizedResult.stateGroups.begin()->first == "M0",
+        "minimized states receive stable M identifiers");
+
+    auto compareMinimizedInputs = [&](auto&& self,
+                                      const std::string& prefix,
+                                      int remaining) -> void {
+        expect(equivalentStatesDfa.accepts(prefix) == minimizedDfa.accepts(prefix),
+            "original and minimized DFA agree on a generated input");
+        if (remaining == 0) {
+            return;
+        }
+
+        self(self, prefix + '0', remaining - 1);
+        self(self, prefix + '1', remaining - 1);
+    };
+    compareMinimizedInputs(compareMinimizedInputs, "", 6);
+
+    FiniteAutomaton partialDfa;
+    partialDfa.addState("q0");
+    partialDfa.addState("q1");
+    partialDfa.addSymbol('0');
+    partialDfa.addSymbol('1');
+    partialDfa.setInitialState("q0");
+    partialDfa.addFinalState("q1");
+    partialDfa.addTransition("q0", '0', "q1");
+    partialDfa.addTransition("q1", '0', "q1");
+
+    const auto minimizedPartial = AutomatonAlgorithms::minimizeDFA(partialDfa);
+    expect(!minimizedPartial.sinkState.empty(),
+        "minimization reports the sink state added for an incomplete DFA");
+    expect(minimizedPartial.dfa.isComplete(),
+        "minimization completes an incomplete DFA");
+    expect(minimizedPartial.dfa.getStates().size() == 3,
+        "minimization keeps distinguishable initial, final, and sink states");
+    expect(minimizedPartial.stateGroups.count(
+            minimizedPartial.dfa.getInitialState()) == 1,
+        "minimization includes a group for the initial state");
+
+    auto comparePartialInputs = [&](auto&& self,
+                                    const std::string& prefix,
+                                    int remaining) -> void {
+        expect(partialDfa.accepts(prefix) == minimizedPartial.dfa.accepts(prefix),
+            "partial and minimized complete DFA agree on a generated input");
+        if (remaining == 0) {
+            return;
+        }
+
+        self(self, prefix + '0', remaining - 1);
+        self(self, prefix + '1', remaining - 1);
+    };
+    comparePartialInputs(comparePartialInputs, "", 6);
+
+    FiniteAutomaton noInitialDfa;
+    noInitialDfa.addState("q0");
+    const auto minimizedNoInitial =
+        AutomatonAlgorithms::minimizeDFA(noInitialDfa);
+    expect(minimizedNoInitial.dfa.getStates().empty(),
+        "minimization returns an empty DFA when no initial state is set");
+    expect(minimizedNoInitial.stateGroups.empty(),
+        "minimization returns no state groups when no initial state is set");
+
+    FiniteAutomaton emptyAlphabetDfa;
+    emptyAlphabetDfa.addState("only");
+    emptyAlphabetDfa.setInitialState("only");
+    emptyAlphabetDfa.addFinalState("only");
+    emptyAlphabetDfa.addState("unreachable");
+    const auto minimizedEmptyAlphabet =
+        AutomatonAlgorithms::minimizeDFA(emptyAlphabetDfa);
+    expect(minimizedEmptyAlphabet.dfa.getStates().size() == 1,
+        "minimization handles an empty alphabet and removes unreachable states");
+    expect(minimizedEmptyAlphabet.dfa.accepts(""),
+        "minimization preserves empty-input acceptance with an empty alphabet");
+
+    FiniteAutomaton collisionDfa;
+    collisionDfa.addState("__sink");
+    collisionDfa.addState("initial");
+    collisionDfa.addSymbol('a');
+    collisionDfa.setInitialState("initial");
+    const auto collisionResult =
+        AutomatonAlgorithms::minimizeDFA(collisionDfa);
+    expect(collisionResult.sinkState == "__sink1",
+        "minimization avoids collisions when naming the generated sink state");
+
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
 

@@ -19,6 +19,7 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Convert an NFA into an equivalent complete DFA using subset construction.
 - Add epsilon transitions and calculate epsilon-closures in an epsilon-NFA.
 - Remove epsilon transitions while preserving the accepted language.
+- Minimize a DFA by merging equivalent states and removing unreachable states.
 
 ## Main methods
 
@@ -82,6 +83,18 @@ The `AutomatonAlgorithms::determinize()` function applies subset construction:
 - Each discovered subset receives an identifier `D0`, `D1`, and so on. `DeterminizationResult::stateSubsets` stores the corresponding NFA state sets.
 - The empty subset is included when a transition has no destination. It becomes a non-final sink state with loops on every alphabet symbol, so the resulting DFA is complete.
 - If the NFA has no initial state, the function returns an empty DFA and an empty subset mapping.
+
+## DFA minimization
+
+The `AutomatonAlgorithms::minimizeDFA()` function applies Moore's partition-refinement algorithm.
+
+- Unreachable states are removed first.
+- If a reachable state has a missing transition, a unique non-final sink state is added. Its transitions loop to itself for every alphabet symbol.
+- The states are initially partitioned into final and non-final groups.
+- Each group is repeatedly split according to the partition reached by every input symbol until no group can be split further.
+- Every final partition becomes one state in the minimized DFA. Result names use `M0`, `M1`, and so on.
+- `MinimizationResult::stateGroups` maps each new state to its source-state group. When a sink state was needed, its generated name is also included in the corresponding group and exposed through `sinkState`.
+- The result is a complete DFA equivalent to the input DFA.
 
 ## Build and run
 

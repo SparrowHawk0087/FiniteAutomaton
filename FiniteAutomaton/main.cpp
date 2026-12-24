@@ -188,6 +188,21 @@ int main() {
         }
     }
 
+    const auto minimized = AutomatonAlgorithms::minimizeDFA(automaton);
+    std::cout << "\nMinimized DFA:\n";
+    minimized.dfa.print(std::cout);
+    std::cout << "Minimized-state groups:\n";
+    for (const auto& group : minimized.stateGroups) {
+        std::cout << "  " << group.first << " = {";
+        for (auto it = group.second.begin(); it != group.second.end(); ++it) {
+            if (it != group.second.begin()) {
+                std::cout << ", ";
+            }
+            std::cout << *it;
+        }
+        std::cout << "}\\n";
+    }
+
     demonstrateNFA();
     demonstrateEpsilonNFA();
     return 0;
