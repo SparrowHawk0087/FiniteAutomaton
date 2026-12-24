@@ -3,35 +3,18 @@
 #include <ostream>
 #include <queue>
 
-bool FiniteAutomaton::addState(const std::string& state) {
-    if (state.empty()) {
+#include "FiniteAutomaton.h"
+
+#include <ostream>
+#include <queue>
+
+bool FiniteAutomaton::setInitialState(const State& state) {
+    if (!AutomatonBase::setInitialState(state)) {
         return false;
     }
 
-    return states_.insert(state).second;
-}
-
-bool FiniteAutomaton::addSymbol(char symbol) {
-    return alphabet_.insert(symbol).second;
-}
-
-bool FiniteAutomaton::setInitialState(const std::string& state) {
-    if (states_.count(state) == 0) {
-        return false;
-    }
-
-    initialState_ = state;
     currentState_ = state;
-    hasInitialState_ = true;
     return true;
-}
-
-bool FiniteAutomaton::addFinalState(const std::string& state) {
-    if (states_.count(state) == 0) {
-        return false;
-    }
-
-    return finalStates_.insert(state).second;
 }
 
 bool FiniteAutomaton::addTransition(
@@ -136,22 +119,6 @@ std::string FiniteAutomaton::getCurrentState() const {
     return currentState_;
 }
 
-const std::set<std::string>& FiniteAutomaton::getStates() const {
-    return states_;
-}
-
-const std::set<char>& FiniteAutomaton::getAlphabet() const {
-    return alphabet_;
-}
-
-const std::set<std::string>& FiniteAutomaton::getFinalStates() const {
-    return finalStates_;
-}
-
-const std::string& FiniteAutomaton::getInitialState() const {
-    return initialState_;
-}
-
 const FiniteAutomaton::TransitionTable& FiniteAutomaton::getTransitions() const {
     return transitions_;
 }
@@ -198,40 +165,7 @@ std::set<std::string> FiniteAutomaton::getUnreachableStates() const {
 }
 
 void FiniteAutomaton::print(std::ostream& out) const {
-    out << "States: {";
-    for (auto it = states_.begin(); it != states_.end(); ++it) {
-        if (it != states_.begin()) {
-            out << ", ";
-        }
-        out << *it;
-    }
-    out << "}\n";
-
-    out << "Alphabet: {";
-    for (auto it = alphabet_.begin(); it != alphabet_.end(); ++it) {
-        if (it != alphabet_.begin()) {
-            out << ", ";
-        }
-        out << *it;
-    }
-    out << "}\n";
-
-    out << "Initial state: ";
-    if (hasInitialState_) {
-        out << initialState_;
-    } else {
-        out << "<not set>";
-    }
-    out << "\n";
-
-    out << "Final states: {";
-    for (auto it = finalStates_.begin(); it != finalStates_.end(); ++it) {
-        if (it != finalStates_.begin()) {
-            out << ", ";
-        }
-        out << *it;
-    }
-    out << "}\n";
+    printCommonInfo(out);
 
     out << "Current state: ";
     if (hasInitialState_) {
