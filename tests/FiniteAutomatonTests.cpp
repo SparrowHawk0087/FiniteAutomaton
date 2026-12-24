@@ -4,6 +4,8 @@
 #include <sstream>
 #include <string>
 #include <type_traits>
+#include <set>
+#include <vector>
 #include <utility>
 
 namespace {
@@ -248,6 +250,79 @@ int main() {
     expect(partialRunner.isCurrentStateFinal(), "changed initial state can be final");
     expect(partialRunner.reset(), "reset succeeds after changing the initial state");
     expect(partialRunner.getCurrentState() == "q1", "reset uses the updated initial state");
+
+
+    FiniteAutomaton traceRunner = createEvenOnesAutomaton();
+    FiniteAutomaton::ExecutionTrace trace;
+
+    expect(traceRunner.processInputWithTrace("101", trace),
+        "trace runner processes a valid input");
+    expect(trace.size() == 3, "trace contains one step for each processed symbol");
+    expect(trace.size() == 3 &&
+        trace[0].from == "even" && trace[0].symbol == '1' && trace[0].to == "odd",
+        "first trace step records the transition even --1--> odd");
+    expect(trace.size() == 3 &&
+        trace[1].from == "odd" && trace[1].symbol == '0' && trace[1].to == "odd",
+        "second trace step records the transition odd --0--> odd");
+    expect(trace.size() == 3 &&
+        trace[2].from == "odd" && trace[2].symbol == '1' && trace[2].to == "even",
+        "third trace step records the transition odd --1--> even");
+    expect(traceRunner.getCurrentState() == "even",
+        "traced processing leaves the automaton in the final reached state");
+
+    expect(traceRunner.processInputWithTrace("", trace),
+        "empty input can be processed with a trace");
+    expect(trace.empty(), "empty input produces an empty trace");
+    expect(traceRunner.getCurrentState() == "even",
+        "traced processing of empty input leaves the initial state current");
+
+    expect(!traceRunner.processInputWithTrace("10a", trace),
+        "traced processing stops at a symbol outside the alphabet");
+    expect(trace.size() == 2,
+        "failed trace contains only transitions completed before the invalid symbol");
+    expect(traceRunner.getCurrentState() == "odd",
+        "failed traced processing preserves the last reached state");
+
+    FiniteAutomaton noInitialTrace;
+    noInitialTrace.addState("q0");
+    trace.push_back({"old", 'x', "entry"});
+    expect(!noInitialTrace.processInputWithTrace("0", trace),
+        "traced processing fails when no initial state is set");
+    expect(trace.empty(), "trace is cleared when processing cannot start");
+
+    FiniteAutomaton reachability;
+    reachability.addState("q0");
+    reachability.addState("q1");
+    reachability.addState("q2");
+    reachability.addState("q3");
+    reachability.addSymbol('0');
+    reachability.addSymbol('1');
+    reachability.setInitialState("q0");
+    reachability.addTransition("q0", '0', "q1");
+    reachability.addTransition("q0", '1', "q2");
+    reachability.addTransition("q1", '0', "q0");
+    reachability.addTransition("q2", '1', "q2");
+
+    const std::set<std::string> expectedReachable = {"q0", "q1", "q2"};
+    const std::set<std::string> expectedUnreachable = {"q3"};
+    expect(reachability.getReachableStates() == expectedReachable,
+        "reachability analysis finds states connected to the initial state");
+    expect(reachability.getUnreachableStates() == expectedUnreachable,
+        "reachability analysis identifies isolated states");
+
+    FiniteAutomaton noInitialReachability;
+    noInitialReachability.addState("q0");
+    noInitialReachability.addState("q1");
+    expect(noInitialReachability.getReachableStates().empty(),
+        "no states are reported reachable when the initial state is not set");
+    const std::set<std::string> allStatesWithoutInitial = {"q0", "q1"};
+    expect(noInitialReachability.getUnreachableStates() == allStatesWithoutInitial,
+        "all states are unreachable when the initial state is not set");
+
+    expect(empty.getReachableStates().empty(),
+        "empty automaton has no reachable states");
+    expect(empty.getUnreachableStates().empty(),
+        "empty automaton has no unreachable states");
 
     FiniteAutomaton changingCompleteness;
     expect(changingCompleteness.addState("s"), "completeness test adds its first state");
