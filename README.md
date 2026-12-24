@@ -18,6 +18,7 @@ A C++17 implementation of deterministic and nondeterministic finite automata.
 - Check whether an input string is accepted by a DFA or NFA.
 - Convert an NFA into an equivalent complete DFA using subset construction.
 - Add epsilon transitions and calculate epsilon-closures in an epsilon-NFA.
+- Remove epsilon transitions while preserving the accepted language.
 
 ## Main methods
 
@@ -56,6 +57,20 @@ The `EpsilonNFA` class extends `NondeterministicFiniteAutomaton` with transition
 - `accepts(string)` starts with the epsilon-closure of the initial state. After every input symbol it computes ordinary NFA destinations and then their epsilon-closure. A string is accepted when at least one active state is final after all input symbols have been read.
 - The empty string is accepted when the initial state's epsilon-closure contains a final state.
 - The acceptance method overrides the base NFA method, so calls through an NFA reference still use epsilon-NFA semantics.
+
+## Removing epsilon transitions
+
+The `EpsilonNFA::removeEpsilonTransitions()` method returns an equivalent ordinary `NondeterministicFiniteAutomaton`.
+
+For every state q, the method first calculates its epsilon-closure E(q). The new transition function is:
+
+`delta'(q, a) = E(union of delta(p, a) for every p in E(q))`
+
+The new set of final states is:
+
+`F' = { q in Q | E(q) intersects F }`
+
+The original state set, alphabet, and initial state are preserved. Recalculating final states is essential because a state can reach an original final state using only epsilon transitions, including without consuming any input symbol.
 
 ## NFA to DFA conversion
 
