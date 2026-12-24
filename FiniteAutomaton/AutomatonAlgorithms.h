@@ -7,6 +7,8 @@
 #include <set>
 #include <string>
 
+class EpsilonNFA;
+
 namespace AutomatonAlgorithms {
 
 struct DeterminizationResult {
@@ -23,6 +25,8 @@ struct MinimizationResult {
 DeterminizationResult determinize(
     const NondeterministicFiniteAutomaton& nfa
 );
+
+DeterminizationResult determinize(const EpsilonNFA& nfa);
 
 MinimizationResult minimizeDFA(const FiniteAutomaton& dfa);
 

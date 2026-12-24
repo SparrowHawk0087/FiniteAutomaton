@@ -614,6 +614,15 @@ int main() {
     expect(epsilonAsAutomaton.accepts("a"),
         "epsilon-NFA acceptance is dispatched through the common base interface");
 
+    const auto directEpsilonDeterminization =
+        AutomatonAlgorithms::determinize(epsilonNfa);
+    expect(directEpsilonDeterminization.dfa.accepts("a"),
+        "direct epsilon-NFA determinization preserves an accepted word");
+    expect(!directEpsilonDeterminization.dfa.accepts(""),
+        "direct epsilon-NFA determinization preserves rejection of the empty word");
+    expect(directEpsilonDeterminization.dfa.isComplete(),
+        "direct epsilon-NFA determinization creates a complete DFA");
+
     std::ostringstream epsilonBasePrinted;
     epsilonAsAutomaton.print(epsilonBasePrinted);
     expect(epsilonBasePrinted.str().find("Epsilon transitions:") != std::string::npos,
@@ -712,6 +721,11 @@ int main() {
         "epsilon removal marks a state final when a final state is epsilon-reachable");
     expect(convertedEpsilonOnlyAcceptance.accepts(""),
         "epsilon removal preserves acceptance of the empty string");
+
+    const auto directEpsilonOnlyDeterminization =
+        AutomatonAlgorithms::determinize(epsilonOnlyAcceptance);
+    expect(directEpsilonOnlyDeterminization.dfa.accepts(""),
+        "direct determinization preserves empty-word acceptance through epsilon transitions");
 
     const NondeterministicFiniteAutomaton convertedWithoutEpsilon =
         withoutEpsilonTransitions.removeEpsilonTransitions();

@@ -1,4 +1,5 @@
 #include "AutomatonAlgorithms.h"
+#include "EpsilonNFA.h"
 
 #include <cstddef>
 #include <queue>
@@ -69,6 +70,13 @@ DeterminizationResult determinize(
     return result;
 }
 
+
+DeterminizationResult determinize(const EpsilonNFA& nfa) {
+    const NondeterministicFiniteAutomaton epsilonFreeNfa =
+        nfa.removeEpsilonTransitions();
+
+    return determinize(epsilonFreeNfa);
+}
 
 MinimizationResult minimizeDFA(const FiniteAutomaton& dfa) {
     MinimizationResult result;

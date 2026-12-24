@@ -84,7 +84,9 @@ The original state set, alphabet, and initial state are preserved. Recalculating
 
 ## NFA to DFA conversion
 
-The `AutomatonAlgorithms::determinize()` function applies subset construction:
+The `AutomatonAlgorithms::determinize()` function applies subset construction to an ordinary NFA. An overload accepts `EpsilonNFA` directly: it first removes epsilon transitions, then applies the same subset construction. The explicit epsilon-NFA → NFA → DFA pipeline remains available when each intermediate automaton should be inspected.
+
+Subset construction works as follows:
 
 - The initial DFA state represents the singleton set containing the NFA initial state.
 - A DFA transition is the union of all NFA destinations for the current subset and input symbol.
