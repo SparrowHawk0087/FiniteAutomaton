@@ -1,19 +1,21 @@
 # FiniteAutomaton
 
-A simple deterministic finite automaton (DFA) implementation in C++17.
+A C++17 implementation of deterministic and nondeterministic finite automata.
 
 ## Features
 
 - Add states and alphabet symbols.
 - Set the initial state and add final states.
-- Add deterministic transitions.
+- Add deterministic transitions in a DFA.
+- Add multiple possible destinations for the same state and input symbol in an NFA.
+- Process NFA input by tracking the set of all currently reachable states.
 - Process an input symbol or a complete string.
 - Record the sequence of transitions while processing an input string.
 - Find reachable and unreachable states from the initial state.
 - Get states, alphabet symbols, initial and final states, and the transition table.
 - Check whether the automaton has every required transition.
 - Print the automaton structure.
-- Check whether an input string is accepted.
+- Check whether an input string is accepted by a DFA or NFA.
 
 ## Main methods
 
@@ -34,6 +36,15 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 - `print(ostream&)` prints states, alphabet, initial and final states, current state, and transitions.
 - `accepts(string)` checks whether the string is accepted without changing the current state.
 
+## Nondeterministic finite automaton
+
+The `NondeterministicFiniteAutomaton` class stores a set of destination states for each pair `(state, symbol)`. Calling `addTransition()` multiple times with the same source state and symbol adds alternative destinations. An identical transition is rejected.
+
+- `getNextStates(states, symbol)` returns the union of destinations reachable from the supplied set of states by the symbol.
+- `accepts(string)` starts with the initial state, updates the active-state set for every input symbol, and accepts when at least one active state is final after the whole input is processed.
+- An empty active-state set or a symbol outside the alphabet causes rejection.
+- The class does not implement epsilon transitions yet; they are planned as a separate extension.
+
 ## Build and run
 
 1. Open `FiniteAutomaton.sln` in Visual Studio 2022.
@@ -41,7 +52,7 @@ A simple deterministic finite automaton (DFA) implementation in C++17.
 3. Set `FiniteAutomaton` as the startup project.
 4. Build and run with **Ctrl+F5**.
 
-The demo shows the automaton structure, processes a binary string, and reports the reached state and whether the string is accepted. The example automaton accepts strings containing an even number of `1` symbols.
+The demo shows a DFA that accepts binary strings containing an even number of `1` symbols, then demonstrates an NFA that accepts strings ending in `ab`.
 
 ## Run tests
 
@@ -49,4 +60,4 @@ The demo shows the automaton structure, processes a binary string, and reports t
 2. Build and run with **Ctrl+F5**.
 3. Check the `Passed` and `Failed` counters. The test executable returns exit code `0` when all tests pass.
 
-The test project compiles the same `FiniteAutomaton.cpp` implementation as the demo and keeps the test code separate from the application entry point.
+The test project compiles the same DFA and NFA implementation files as the demo and keeps the test code separate from the application entry point.

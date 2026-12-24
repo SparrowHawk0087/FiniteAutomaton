@@ -1,7 +1,55 @@
 #include "FiniteAutomaton.h"
+#include "NondeterministicFiniteAutomaton.h"
 
 #include <iostream>
 #include <string>
+
+namespace {
+void printStateSet(
+    const NondeterministicFiniteAutomaton::StateSet& states
+) {
+    std::cout << "{";
+    for (auto it = states.begin(); it != states.end(); ++it) {
+        if (it != states.begin()) {
+            std::cout << ", ";
+        }
+        std::cout << *it;
+    }
+    std::cout << "}";
+}
+
+void demonstrateNFA() {
+    NondeterministicFiniteAutomaton nfa;
+
+    nfa.addState("q0");
+    nfa.addState("q1");
+    nfa.addState("q2");
+
+    nfa.addSymbol('a');
+    nfa.addSymbol('b');
+
+    nfa.setInitialState("q0");
+    nfa.addFinalState("q2");
+
+    nfa.addTransition("q0", 'a', "q0");
+    nfa.addTransition("q0", 'a', "q1");
+    nfa.addTransition("q0", 'b', "q0");
+    nfa.addTransition("q1", 'b', "q2");
+
+    std::cout << "\nNFA: accepts strings ending in \"ab\".\n";
+    nfa.print(std::cout);
+
+    std::cout << "Possible states after reading 'a': ";
+    printStateSet(nfa.getNextStates({"q0"}, 'a'));
+    std::cout << "\n";
+
+    const std::string exampleInput = "aab";
+    std::cout << "Example input: " << exampleInput << '\n';
+    std::cout << "Result: "
+              << (nfa.accepts(exampleInput) ? "accepted" : "rejected")
+              << '\n';
+}
+}
 
 int main() {
     FiniteAutomaton automaton;
@@ -71,17 +119,17 @@ int main() {
         std::cout << "The string cannot be processed by this automaton.\n";
         std::cout << "Last reached state: "
                   << automaton.getCurrentState() << '\n';
-        return 0;
-    }
-
-    std::cout << "Current state: "
-              << automaton.getCurrentState() << '\n';
-
-    if (automaton.isCurrentStateFinal()) {
-        std::cout << "The string is accepted.\n";
     } else {
-        std::cout << "The string is rejected.\n";
+        std::cout << "Current state: "
+                  << automaton.getCurrentState() << '\n';
+
+        if (automaton.isCurrentStateFinal()) {
+            std::cout << "The string is accepted.\n";
+        } else {
+            std::cout << "The string is rejected.\n";
+        }
     }
 
+    demonstrateNFA();
     return 0;
 }

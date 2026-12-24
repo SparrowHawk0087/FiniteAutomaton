@@ -1,4 +1,5 @@
 #include "FiniteAutomaton.h"
+#include "NondeterministicFiniteAutomaton.h"
 
 #include <iostream>
 #include <sstream>
@@ -65,6 +66,18 @@ int main() {
         decltype(std::declval<const FiniteAutomaton&>().getInitialState()),
         const std::string&>,
         "getInitialState must return a const reference"
+    );
+
+
+    static_assert(std::is_same_v<
+        decltype(std::declval<const NondeterministicFiniteAutomaton&>().getStates()),
+        const std::set<std::string>&>,
+        "NFA getStates must return a const reference"
+    );
+    static_assert(std::is_same_v<
+        decltype(std::declval<const NondeterministicFiniteAutomaton&>().getTransitions()),
+        const NondeterministicFiniteAutomaton::TransitionTable&>,
+        "NFA getTransitions must return a const reference"
     );
 
     FiniteAutomaton automaton = createEvenOnesAutomaton();
@@ -336,6 +349,88 @@ int main() {
     expect(changingCompleteness.isComplete(), "adding the missing transition restores completeness");
     expect(changingCompleteness.addState("t"), "adding a new state succeeds");
     expect(!changingCompleteness.isComplete(), "adding a state without its transitions makes the automaton incomplete");
+
+
+    NondeterministicFiniteAutomaton nfa;
+    expect(!nfa.addState(""), "NFA rejects an empty state name");
+    expect(nfa.addState("q0"), "NFA adds q0");
+    expect(nfa.addState("q1"), "NFA adds q1");
+    expect(nfa.addState("q2"), "NFA adds q2");
+    expect(!nfa.addState("q0"), "NFA rejects a duplicate state");
+    expect(nfa.addSymbol('a'), "NFA adds symbol a");
+    expect(nfa.addSymbol('b'), "NFA adds symbol b");
+    expect(!nfa.addSymbol('a'), "NFA rejects a duplicate alphabet symbol");
+    expect(!nfa.setInitialState("missing"), "NFA rejects an unknown initial state");
+    expect(nfa.setInitialState("q0"), "NFA sets its initial state");
+    expect(nfa.hasInitialState(), "NFA reports that its initial state is set");
+    expect(!nfa.addFinalState("missing"), "NFA rejects an unknown final state");
+    expect(nfa.addFinalState("q2"), "NFA adds a final state");
+    expect(!nfa.addFinalState("q2"), "NFA rejects a duplicate final state");
+
+    expect(!nfa.addTransition("missing", 'a', "q1"),
+        "NFA rejects a transition from an unknown state");
+    expect(!nfa.addTransition("q0", 'x', "q1"),
+        "NFA rejects a transition with a symbol outside the alphabet");
+    expect(!nfa.addTransition("q0", 'a', "missing"),
+        "NFA rejects a transition to an unknown state");
+    expect(nfa.addTransition("q0", 'a', "q0"),
+        "NFA adds the first transition for a state and symbol");
+    expect(nfa.addTransition("q0", 'a', "q1"),
+        "NFA allows a second destination for the same state and symbol");
+    expect(!nfa.addTransition("q0", 'a', "q1"),
+        "NFA rejects an identical duplicate transition");
+    expect(nfa.addTransition("q0", 'b', "q0"), "NFA adds a loop transition");
+    expect(nfa.addTransition("q1", 'b', "q2"), "NFA adds a branch to a final state");
+
+    const NondeterministicFiniteAutomaton::StateSet startStates = {"q0"};
+    const NondeterministicFiniteAutomaton::StateSet afterA = {"q0", "q1"};
+    const NondeterministicFiniteAutomaton::StateSet afterB = {"q0", "q2"};
+    expect(nfa.getNextStates(startStates, 'a') == afterA,
+        "NFA returns multiple next states for one symbol");
+    expect(nfa.getNextStates(afterA, 'b') == afterB,
+        "NFA unites next states from all active states");
+    expect(nfa.getNextStates(startStates, 'x').empty(),
+        "NFA returns no next states for an unknown symbol");
+    expect(nfa.getNextStates({"q1"}, 'a').empty(),
+        "NFA returns an empty set when no transition exists");
+
+    expect(nfa.accepts("ab"), "NFA accepts ab through one successful branch");
+    expect(nfa.accepts("aab"), "NFA accepts aab");
+    expect(nfa.accepts("bab"), "NFA accepts bab");
+    expect(!nfa.accepts(""), "NFA rejects empty input when its initial state is non-final");
+    expect(!nfa.accepts("a"), "NFA rejects a");
+    expect(!nfa.accepts("ba"), "NFA rejects ba");
+    expect(!nfa.accepts("aba"), "NFA rejects a string that does not end in ab");
+    expect(!nfa.accepts("abb"), "NFA rejects a string with a symbol after ab");
+    expect(!nfa.accepts("abx"), "NFA rejects a symbol outside its alphabet");
+
+    NondeterministicFiniteAutomaton emptyInputAccepted;
+    emptyInputAccepted.addState("start");
+    emptyInputAccepted.setInitialState("start");
+    emptyInputAccepted.addFinalState("start");
+    expect(emptyInputAccepted.accepts(""),
+        "NFA accepts empty input when its initial state is final");
+
+    NondeterministicFiniteAutomaton noInitial;
+    noInitial.addState("q0");
+    noInitial.addFinalState("q0");
+    expect(!noInitial.accepts(""),
+        "NFA rejects input when no initial state is set");
+    expect(!noInitial.hasInitialState(),
+        "NFA reports a missing initial state");
+
+    std::ostringstream nfaPrinted;
+    nfa.print(nfaPrinted);
+    expect(nfaPrinted.str().find("(q0, a) -> {q0, q1}") != std::string::npos,
+        "NFA print shows a set of destinations");
+    expect(nfa.getStates().size() == 3, "NFA state getter returns all states");
+    expect(nfa.getAlphabet().size() == 2, "NFA alphabet getter returns all symbols");
+    expect(nfa.getFinalStates().count("q2") == 1,
+        "NFA final-state getter returns q2");
+    expect(nfa.getInitialState() == "q0",
+        "NFA initial-state getter returns q0");
+    expect(nfa.getTransitions().at({"q0", 'a'}) == afterA,
+        "NFA transition getter returns all destinations");
 
     std::cout << "Passed: " << testsPassed << '\n';
     std::cout << "Failed: " << testsFailed << '\n';
