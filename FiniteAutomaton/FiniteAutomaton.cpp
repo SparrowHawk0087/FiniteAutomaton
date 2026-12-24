@@ -3,11 +3,6 @@
 #include <ostream>
 #include <queue>
 
-#include "FiniteAutomaton.h"
-
-#include <ostream>
-#include <queue>
-
 bool FiniteAutomaton::setInitialState(const State& state) {
     if (!AutomatonBase::setInitialState(state)) {
         return false;
@@ -22,11 +17,11 @@ bool FiniteAutomaton::addTransition(
     char symbol,
     const std::string& to
 ) {
-    if (states_.count(from) == 0 || states_.count(to) == 0) {
+    if (!containsState(from) || !containsState(to)) {
         return false;
     }
 
-    if (alphabet_.count(symbol) == 0) {
+    if (!containsSymbol(symbol)) {
         return false;
     }
 
@@ -65,7 +60,7 @@ bool FiniteAutomaton::reset() {
 }
 
 bool FiniteAutomaton::processSymbol(char symbol) {
-    if (!hasInitialState_ || alphabet_.count(symbol) == 0) {
+    if (!hasInitialState_ || !containsSymbol(symbol)) {
         return false;
     }
 
@@ -189,7 +184,7 @@ void FiniteAutomaton::print(std::ostream& out) const {
 }
 
 bool FiniteAutomaton::isCurrentStateFinal() const {
-    return hasInitialState_ && finalStates_.count(currentState_) != 0;
+    return hasInitialState_ && isFinalState(currentState_);
 }
 
 bool FiniteAutomaton::accepts(const std::string& input) const {
@@ -200,7 +195,7 @@ bool FiniteAutomaton::accepts(const std::string& input) const {
     std::string state = initialState_;
 
     for (char symbol : input) {
-        if (alphabet_.count(symbol) == 0) {
+        if (!containsSymbol(symbol)) {
             return false;
         }
 
@@ -212,5 +207,5 @@ bool FiniteAutomaton::accepts(const std::string& input) const {
         state = transition->second;
     }
 
-    return finalStates_.count(state) != 0;
+    return isFinalState(state);
 }

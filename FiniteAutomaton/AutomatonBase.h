@@ -26,6 +26,10 @@ public:
     const State& getInitialState() const;
 
 protected:
+    bool containsState(const State& state) const;
+    bool containsSymbol(char symbol) const;
+    bool isFinalState(const State& state) const;
+
     void printCommonInfo(std::ostream& out) const;
 
     StateSet states_;

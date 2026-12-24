@@ -2,20 +2,16 @@
 
 #include <ostream>
 
-#include "NondeterministicFiniteAutomaton.h"
-
-#include <ostream>
-
 bool NondeterministicFiniteAutomaton::addTransition(
     const std::string& from,
     char symbol,
     const std::string& to
 ) {
-    if (states_.count(from) == 0 || states_.count(to) == 0) {
+    if (!containsState(from) || !containsState(to)) {
         return false;
     }
 
-    if (alphabet_.count(symbol) == 0) {
+    if (!containsSymbol(symbol)) {
         return false;
     }
 
@@ -29,7 +25,7 @@ NondeterministicFiniteAutomaton::getNextStates(
 ) const {
     StateSet nextStates;
 
-    if (alphabet_.count(symbol) == 0) {
+    if (!containsSymbol(symbol)) {
         return nextStates;
     }
 
@@ -54,7 +50,7 @@ bool NondeterministicFiniteAutomaton::accepts(const std::string& input) const {
     StateSet currentStates = {initialState_};
 
     for (char symbol : input) {
-        if (alphabet_.count(symbol) == 0) {
+        if (!containsSymbol(symbol)) {
             return false;
         }
 
@@ -65,7 +61,7 @@ bool NondeterministicFiniteAutomaton::accepts(const std::string& input) const {
     }
 
     for (const std::string& state : currentStates) {
-        if (finalStates_.count(state) != 0) {
+        if (isFinalState(state)) {
             return true;
         }
     }

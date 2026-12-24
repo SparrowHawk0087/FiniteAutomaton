@@ -7,9 +7,7 @@ bool EpsilonNFA::addEpsilonTransition(
     const std::string& from,
     const std::string& to
 ) {
-    const auto& states = getStates();
-
-    if (states.count(from) == 0 || states.count(to) == 0) {
+    if (!containsState(from) || !containsState(to)) {
         return false;
     }
 
@@ -23,7 +21,7 @@ EpsilonNFA::StateSet EpsilonNFA::epsilonClosure(
     std::queue<std::string> statesToVisit;
 
     for (const std::string& state : states) {
-        if (getStates().count(state) != 0 && closure.insert(state).second) {
+        if (containsState(state) && closure.insert(state).second) {
             statesToVisit.push(state);
         }
     }
@@ -55,7 +53,7 @@ bool EpsilonNFA::accepts(const std::string& input) const {
     StateSet currentStates = epsilonClosure({getInitialState()});
 
     for (char symbol : input) {
-        if (getAlphabet().count(symbol) == 0) {
+        if (!containsSymbol(symbol)) {
             return false;
         }
 
@@ -68,14 +66,13 @@ bool EpsilonNFA::accepts(const std::string& input) const {
     }
 
     for (const std::string& state : currentStates) {
-        if (getFinalStates().count(state) != 0) {
+        if (isFinalState(state)) {
             return true;
         }
     }
 
     return false;
 }
-
 
 NondeterministicFiniteAutomaton
 EpsilonNFA::removeEpsilonTransitions() const {
@@ -96,8 +93,8 @@ EpsilonNFA::removeEpsilonTransitions() const {
     for (const std::string& state : getStates()) {
         const StateSet closure = epsilonClosure({state});
 
-        for (const std::string& finalState : getFinalStates()) {
-            if (closure.count(finalState) != 0) {
+        for (const std::string& closureState : closure) {
+            if (isFinalState(closureState)) {
                 result.addFinalState(state);
                 break;
             }

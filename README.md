@@ -28,7 +28,7 @@ The `AutomatonBase` class stores the components common to finite automata: state
 
 Both `FiniteAutomaton` (DFA) and `NondeterministicFiniteAutomaton` (NFA) inherit from this class. Their transition tables remain different: a DFA stores one destination state per state-symbol pair, while an NFA stores a set of possible destination states. `EpsilonNFA` continues to extend the NFA with epsilon transitions.
 
-The DFA overrides `setInitialState()` so setting the initial state also resets its current execution state.
+The DFA overrides `setInitialState()` so setting the initial state also resets its current execution state. The base class also provides protected membership checks for states, alphabet symbols, and final states, so validation is shared without merging the different transition-table implementations.
 
 ## Main methods
 

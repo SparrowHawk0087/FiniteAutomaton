@@ -15,7 +15,7 @@ bool AutomatonBase::addSymbol(char symbol) {
 }
 
 bool AutomatonBase::setInitialState(const State& state) {
-    if (states_.count(state) == 0) {
+    if (!containsState(state)) {
         return false;
     }
 
@@ -25,11 +25,23 @@ bool AutomatonBase::setInitialState(const State& state) {
 }
 
 bool AutomatonBase::addFinalState(const State& state) {
-    if (states_.count(state) == 0) {
+    if (!containsState(state)) {
         return false;
     }
 
     return finalStates_.insert(state).second;
+}
+
+bool AutomatonBase::containsState(const State& state) const {
+    return states_.count(state) != 0;
+}
+
+bool AutomatonBase::containsSymbol(char symbol) const {
+    return alphabet_.count(symbol) != 0;
+}
+
+bool AutomatonBase::isFinalState(const State& state) const {
+    return finalStates_.count(state) != 0;
 }
 
 bool AutomatonBase::hasInitialState() const {
