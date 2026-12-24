@@ -70,6 +70,7 @@ int main() {
     expect(automaton.accepts(""), "empty string is accepted when the initial state is final");
     expect(automaton.accepts("0"), "string with no ones is accepted");
     expect(automaton.accepts("11"), "string with two ones is accepted");
+    expect(automaton.accepts("101"), "string with two ones is accepted");
     expect(automaton.accepts("1010"), "string with two ones is accepted");
     expect(!automaton.accepts("1"), "string with one one is rejected");
     expect(!automaton.accepts("1011"), "string with three ones is rejected");
@@ -110,6 +111,9 @@ int main() {
     expect(runner.getCurrentState() == "odd", "transition can lead back to the same state");
     expect(runner.reset(), "automaton can be reset");
     expect(runner.getCurrentState() == "even", "reset returns to the initial state");
+    expect(runner.processInput("101"), "input with two ones can be processed");
+    expect(runner.getCurrentState() == "even", "input 101 ends in the even state");
+    expect(runner.isCurrentStateFinal(), "input 101 ends in a final state");
     expect(runner.processInput("1010"), "complete input can be processed");
     expect(runner.getCurrentState() == "even", "processInput leaves the final reached state");
     expect(runner.processInput("100"), "a valid path is processed even when it is not accepting");

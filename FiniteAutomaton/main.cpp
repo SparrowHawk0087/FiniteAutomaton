@@ -35,7 +35,7 @@ int main() {
 
     std::cout << "Current state: " << automaton.getCurrentState() << '\n';
 
-    if (automaton.accepts(input)) {
+    if (automaton.isCurrentStateFinal()) {
         std::cout << "The string is accepted.\n";
     } else {
         std::cout << "The string is rejected.\n";
