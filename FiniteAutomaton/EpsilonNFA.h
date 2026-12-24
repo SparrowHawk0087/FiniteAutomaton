@@ -14,6 +14,7 @@ public:
     bool addEpsilonTransition(const std::string& from, const std::string& to);
     StateSet epsilonClosure(const StateSet& states) const;
     bool accepts(const std::string& input) const override;
+    NondeterministicFiniteAutomaton removeEpsilonTransitions() const;
 
     const EpsilonTransitionTable& getEpsilonTransitions() const;
     void print(std::ostream& out) const;
